@@ -1,0 +1,19 @@
+# Fremdmodell (MakerWorld, eigene Lizenz) und alles, was daraus abgeleitet ist: nicht weitergeben
+*.3mf
+blades.json
+faecher-maske.png
+
+# Eigene Bilder und lokale Ergebnisse (persoenliche Fotos)
+bilder/
+cache/
+settings.json
+/*.png
+/*.jpg
+/*.jpeg
+
+# in Arbeit, gehoert nicht zu diesem Stand
+compose_rakete.py
+settings-rakete.json
+
+__pycache__/
+.DS_Store

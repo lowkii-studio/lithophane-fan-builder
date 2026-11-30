@@ -1,0 +1,77 @@
+# lithophane-fan-builder
+
+Macht aus einem eigenen Foto einen **Lithophan-Faltfächer**: Das Werkzeug ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild. Gedacht für den Bambu Lab A1 und weißes PLA, im Gegenlicht erscheint das Motiv.
+
+> **Status:** Das Programm läuft und prüft sich selbst (Mesh-Check). Die erzeugte 3MF wurde noch **nicht** im Slicer geöffnet und nicht gedruckt. Bitte als frühe Version behandeln.
+
+## Wichtig vorab: das Fächermodell ist nicht dabei
+
+Das Repo enthält **kein** 3D-Modell des Fächers. `fan01.3mf` stammt vom Designer *ansel_nightshade* auf MakerWorld und steht unter der „Standard Digital File License". Lade es dort selbst herunter und lege es in diesen Ordner:
+https://makerworld.com/de/models/2527401-anaxa-folding-fan
+
+Aus der Datei abgeleitete Dinge (Klingenmaße, Fächermaske, Ergebnis-3MF) werden lokal erzeugt und sind per `.gitignore` vom Repo ausgeschlossen. Gib sie nicht weiter.
+
+## Beispiele
+
+Zwei gemeinfreie Motive liegen in `beispiele/` (Quellen: `beispiele/ATTRIBUTION.md`). Links das Original, rechts nach der Bildbearbeitung (Schwarzweiß, Tonwerte für Durchlicht):
+
+![Die große Welle](docs/beispiele/grosse-welle-vorher-nachher.jpg)
+![Einstein 1921](docs/beispiele/einstein-1921-vorher-nachher.jpg)
+
+## Voraussetzungen
+
+- Python 3.10 oder neuer
+- `pip install -r requirements.txt`
+- die Original-3MF als `fan01.3mf` (siehe oben)
+- zum Drucken: Bambu Studio
+
+## Ablauf
+
+```bash
+python3 prepare.py        # einmalig: Klingenmaße und Fächermaske aus fan01.3mf ableiten
+python3 tool.py           # Oberfläche starten, dann http://127.0.0.1:8765/auswahl.html öffnen
+```
+
+In der Oberfläche:
+
+1. **Bild wählen.** Eigene Bilder legst du in `bilder/` (PNG mit Transparenz = Freisteller, sonst JPEG/PNG). Die Beispiele aus `beispiele/` sind sofort da.
+2. **Ausschnitt.** Fächer mit der Maus verschieben, Mausrad = Größe, Regler = Drehung. Der rote Umriss zeigt, was auf den Fächer kommt. Der dunkle Kreis am Drehpunkt ist Nabe und Griff und bleibt im Druck undurchsichtig.
+3. **Bild optimieren.** „Auto-Optimieren" sucht Hauttöne und stellt Helligkeit, Kontrast und Schatten ein. Dazu Stile (Natürlich, Kontrastreich, Weich, Grafisch) und Regler. Die Ansichten **Durchlicht** und **Relief** zeigen das Ergebnis, bevor etwas gebaut wird.
+4. **Druckqualität.** Relief-Raster 0,5 / 0,3 / 0,25 mm, dünnste und dickste Stelle.
+5. **Als Motiv speichern** schreibt `settings.json`, **Speichern + 3MF bauen** erzeugt `fan-eigen.3mf` (etwa eine Minute).
+
+Ohne Oberfläche: `python3 build_fan.py 3mf` baut mit der vorhandenen `settings.json`, `python3 build_fan.py vorschau` schreibt die Vorschaubilder. Als Startpunkt dient `settings.example.json`.
+
+Im Bambu Studio dann Drucker **A1**, 0,4-mm-Düse, Schichthöhe **0,08 bis 0,12 mm**, 100 % Infill. Die 3MF trägt noch das Profil des Originals (P1S, 0,2 mm).
+
+## Wie es funktioniert
+
+- Die Klingen des Originals liegen schon im aufgeklappten Fächer (11 Klingen, 14° Abstand, 205,7 mm lang). Das Foto wird mit Drehpunkt, Größe (px/mm) und Drehung darübergelegt.
+- Jede Klinge wird neu als geschlossene Platte gebaut. Nabe, Griff, Ziernuten und Loch (innerhalb 60 mm um den Drehpunkt) übernimmt das Programm vom Original, außerhalb entsteht das Relief aus dem Bild.
+- Dicke 0,8 bis 2,8 mm. Die Kennlinie folgt dem Durchlicht (`Helligkeit = exp(−k · Dicke)`), damit Schatten und Mitten wie im Bild wirken.
+- Bildbearbeitung: kantenerhaltendes Entrauschen, weicher lokaler Kontrast, Schärfe, Schatten aufhellen, Kontrast, Gamma.
+- **Auto-Optimieren** ist klassische Bildanalyse (Hautton-Erkennung), kein neuronales Netz.
+- **Mesh-Check bei jedem Bau:** jede Kante genau zweimal gegenläufig (wasserdicht), keine Nullflächen, keine invertierten Oberseiten im Relief, Volumen größer null. Bei einem Fehler wird keine Datei geschrieben.
+
+## Grenzen
+
+- Nicht gedruckt und nicht im Slicer geprüft (siehe Status).
+- Nabe und Griff sind undurchsichtig. Das Motiv sollte dort nichts Wichtiges zeigen.
+- Das Relief hat die Auflösung des Rasters (Standard 0,3 mm). Feiner ist größer: bei 0,3 mm etwa 1,9 Mio. Dreiecke und 24 MB.
+- Freisteller müssen selbst erstellt werden. Ein getesteter KI-Freisteller (rembg/u2net) war bei lockigem, dunklem Haar schlechter als ein manueller.
+
+## Datenschutz
+
+Bilder bleiben auf deinem Rechner. Der Server lauscht nur auf `127.0.0.1`, es gibt keine Netzwerkzugriffe und kein Tracking. `bilder/`, `settings.json` und Vorschauen sind von Git ausgeschlossen, damit keine persönlichen Fotos im Repo landen.
+
+## Lizenz
+
+Quellcode: **GPL-3.0** (`LICENSE`). Beispielbilder: gemeinfrei, Quellen in `beispiele/ATTRIBUTION.md`. Verwendete Bibliotheken: `THIRD_PARTY_LICENSES.md`. Das Fächermodell ist nicht Teil des Repos und hat eine eigene Lizenz (siehe oben).
+
+## Hinweis zur Entstehung
+
+Dieses Projekt wurde mit Unterstützung von KI-Werkzeugen entwickelt (Claude Code für Umsetzung und Prüfung, ein unabhängiges Code-Review mit Gemini). Ergebnisse und Rechtsfragen verantwortet der Autor.
+
+Entwicklungsstand und Übergabe: `HANDOFF.md`.
+
+*lowkii studio*

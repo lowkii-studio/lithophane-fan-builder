@@ -1,0 +1,129 @@
+<!doctype html><meta charset=utf-8><title>Fächer-Motiv</title>
+<style>
+body{margin:0;font:13px system-ui;background:#222;color:#eee;display:flex;height:100vh}
+#side{width:310px;padding:12px;box-sizing:border-box;overflow:auto;flex:none}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabs{display:flex;gap:6px;padding:8px;align-items:center}
+#tabs button{width:auto;margin:0;padding:6px 12px}
+#tabs button.on{background:#4a7;color:#fff}
+#view{flex:1;position:relative;min-height:0}
+#c,#pv{position:absolute;inset:0;width:100%;height:100%}
+#pv{object-fit:contain;display:none;background:#111}
+#c{cursor:move}
+h4{margin:14px 0 4px;color:#9c9}
+label{display:block;margin-top:6px}
+label span{float:right;color:#aaa}
+button,select,input[type=range]{width:100%;margin:2px 0 6px;font:inherit}
+#auto{background:#4a7;color:#fff;font-size:14px;padding:8px;border:0;border-radius:6px}
+details{margin-top:10px}summary{cursor:pointer;color:#9c9}
+small{color:#999;display:block;margin:2px 0 6px}
+pre{background:#111;padding:6px;white-space:pre-wrap;font-size:11px}
+</style>
+<div id=side>
+<b>Fächer-Motiv</b>
+<label>Bild<select id=img></select></label><small>Eigene Bilder in <code>bilder/</code> (PNG mit Transparenz = Freisteller), Beispiele in <code>beispiele/</code>.</small>
+
+<h4>1. Ausschnitt</h4><div id=g1></div>
+<small>Ziehen = verschieben, Mausrad = Größe, Pfeiltasten = fein. Der dunkle Kreis unten ist Nabe und Griff: dort ist der Fächer undurchsichtig.</small>
+
+<h4>2. Bild optimieren</h4>
+<button id=auto>Auto-Optimieren (erkennt Gesichter)</button>
+<small id=autoinfo>Sucht Hauttöne im sichtbaren Ausschnitt und stellt Helligkeit, Kontrast und Schatten darauf ein.</small>
+<label>Stil<select id=preset>
+<option value="">(eigene Einstellung)
+<option value=natuerlich>Natürlich
+<option value=kontrast>Kontrastreich
+<option value=weich>Weich (Haut glatt)
+<option value=grafisch>Grafisch (Zeichnung, Logo)</select></label>
+<div id=g2></div>
+
+<details><summary>Erweitert</summary><div id=g4></div>
+<label><input type=checkbox id=auto2 checked> Auto-Kontrast (Tonwerte spreizen)</label>
+<label><input type=checkbox id=negativ> Negativ</label>
+<label>Hintergrund<select id=hintergrund><option value=hell>hell (dünn, viel Licht)<option value=dunkel>dunkel (dick)</select></label>
+<label>Kennlinie<select id=kennlinie><option value=log>Durchlicht-genau (empfohlen)<option value=linear>linear (Dicke ~ Helligkeit)</select></label>
+</details>
+
+<h4>3. Druckqualität</h4>
+<label>Relief-Raster<select id=raster><option value=0.5>Standard 0,5 mm (kleiner)<option value=0.3>Fein 0,3 mm<option value=0.25>Sehr fein 0,25 mm (groß)</select></label>
+<div id=g3></div>
+
+<button id=save>Als Motiv speichern</button>
+<button id=build>Speichern + 3MF bauen (ca. 1 min)</button>
+<pre id=out></pre>
+</div>
+<div id=main>
+<div id=tabs><button data-t=a class=on>Ausschnitt</button><button data-t=licht>Durchlicht</button><button data-t=relief>Relief</button>
+<label style="margin:0 0 0 auto"><input type=checkbox id=orig> Original zeigen</label></div>
+<div id=view><canvas id=c></canvas><img id=pv></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const raw={},st={}; // je Bild: geladenes Bild und Ausschnitt (Drehpunkt x/y in Bildpixeln, Groesse px/mm, Drehung)
+function ensure(k){if(!k||raw[k])return;const im=new Image();raw[k]=im;im.onload=()=>{if(!st[k]){const s=.95*im.naturalWidth/386.5;st[k]={x:im.naturalWidth/2,y:im.naturalHeight/2+90*s,s,r:0}}syncUI();draw()};im.src=encodeURI(k)}
+const MASK=new Image();MASK.src='faecher-maske.png';MASK.onload=()=>draw(); // 2 px/mm, Drehpunkt 520,520
+const DEF={helligkeit:0,kontrast:1,gamma:.75,tiefen:0,schaerfe:.3,details:.8,entrauschen:.4,glaettung:0,rand_px:5,rand_weich:3,auto:true,negativ:false,hintergrund:'hell',kennlinie:'log'};
+const PRESETS={natuerlich:{kontrast:1.05,gamma:.8,tiefen:.25,details:.8,schaerfe:.3,entrauschen:.4,glaettung:0},
+ kontrast:{kontrast:1.35,gamma:.85,tiefen:.15,details:1.6,schaerfe:.6,entrauschen:.2,glaettung:0},
+ weich:{kontrast:.95,gamma:.7,tiefen:.35,details:.3,schaerfe:0,entrauschen:.8,glaettung:.15},
+ grafisch:{kontrast:1.6,gamma:1,tiefen:0,details:0,schaerfe:.2,entrauschen:.6,glaettung:0}};
+let A={...DEF},T={tmin:.8,tmax:2.8,raster:.3},tab='a',proc=null;
+const sl=(g,tgt,key,lab,min,max,step)=>{const d=document.createElement('label');d.innerHTML=`${lab}<span></span><input type=range min=${min} max=${max} step=${step}>`;$(g).append(d);
+ const i=d.querySelector('input'),o=d.querySelector('span');i.oninput=()=>{tgt()[key]=+i.value;o.textContent=i.value;if(g=='g2'||g=='g4')$('preset').value='';change(g!='g1')};d._set=()=>{i.value=tgt()[key];o.textContent=i.value};return d};
+const cur=()=>st[$('img').value]||{x:0,y:0,s:4,r:0},AA=()=>A,TT=()=>T;
+const rows=[sl('g1',cur,'s','Größe (px/mm)',1,20,.05),sl('g1',cur,'r','Drehung (°)',-30,30,.5),
+ sl('g2',AA,'gamma','Mitten heller ← → dunkler',.4,1.6,.01),sl('g2',AA,'kontrast','Kontrast',.5,2.5,.05),
+ sl('g2',AA,'tiefen','Schatten aufhellen',0,1,.01),sl('g2',AA,'details','Details',0,4,.1),sl('g2',AA,'entrauschen','Haut glätten / Rauschen',0,1,.05),
+ sl('g4',AA,'helligkeit','Helligkeit (gesamt)',-.5,.5,.01),sl('g4',AA,'schaerfe','Schärfe',0,2,.05),sl('g4',AA,'glaettung','Weichzeichnen (mm)',0,1.5,.05),
+ sl('g4',AA,'rand_px','Freisteller-Rand einziehen (px)',0,20,1),sl('g4',AA,'rand_weich','Freisteller-Rand weich (px)',0,10,.5),
+ sl('g3',TT,'tmin','Dünnste Stelle (mm)',.4,1.4,.05),sl('g3',TT,'tmax','Dickste Stelle (mm)',2,2.8,.05)];
+const syncUI=()=>{rows.forEach(r=>r._set());$('auto2').checked=A.auto;$('negativ').checked=A.negativ;$('hintergrund').value=A.hintergrund;$('kennlinie').value=A.kennlinie;$('raster').value=T.raster};
+const settings=()=>{const p=cur();return{bild:$('img').value,drehpunkt_px:[Math.round(p.x),Math.round(p.y)],px_pro_mm:+p.s,drehung_grad:+p.r,tmin:T.tmin,tmax:T.tmax,raster_mm:T.raster,relief_ab_r:60,bearbeitung:A}};
+let ctl,tm;
+async function post(url,body,type){ctl&&ctl.abort();ctl=new AbortController();const r=await fetch(url,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});if(!r.ok)throw new Error(await r.text());return type=='text'?r.text():type=='json'?r.json():URL.createObjectURL(await r.blob())}
+function change(){$('out').textContent=JSON.stringify(settings());clearTimeout(tm);tm=setTimeout(refresh,180)}
+async function refresh(){
+ try{if(tab=='a'){const u=await post('/api/bild',{settings:settings()});const im=new Image();im.onload=()=>{proc=im;draw()};im.src=u}
+ else{$('pv').src=await post('/api/faecher',{settings:settings(),mode:tab})}}catch(e){if(e.name!='AbortError')$('out').textContent=String(e)}
+}
+const cv=$('c'),ctx=cv.getContext('2d');let v=1;
+function draw(){
+ if(tab!='a')return;const rim=raw[$('img').value];if(!rim.complete||!rim.naturalWidth||!MASK.complete)return;
+ cv.width=cv.clientWidth;cv.height=cv.clientHeight;const W=rim.naturalWidth,Hh=rim.naturalHeight,pad=.3; // Rand um das Bild, damit der Faecher auch ausserhalb sichtbar bleibt
+ v=Math.min(cv.width/(W*(1+2*pad)),cv.height/(Hh*(1+2*pad)));const ox=W*pad*v,oy=Hh*pad*v,w=W*v,h=Hh*v,p=cur();
+ ctx.fillStyle='#3a3a3a';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.fillStyle='#fff';ctx.fillRect(ox,oy,w,h);ctx.drawImage($('orig').checked||!proc?rim:proc,ox,oy,w,h);
+ const place=g=>{g.translate(ox+p.x*v,oy+p.y*v);g.rotate(p.r*Math.PI/180);g.scale(p.s*v/2,p.s*v/2)};
+ const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const g=o.getContext('2d');
+ g.fillStyle='rgba(20,20,20,.75)';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-out';
+ g.save();place(g);g.drawImage(MASK,-520,-520);g.restore();ctx.drawImage(o,0,0);
+ const e=document.createElement('canvas');e.width=cv.width;e.height=cv.height;const q=e.getContext('2d'); // roter Umriss des Faechers
+ for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2]]){q.save();q.translate(dx,dy);place(q);q.drawImage(MASK,-520,-520);q.restore()}
+ q.globalCompositeOperation='destination-out';q.save();place(q);q.drawImage(MASK,-520,-520);q.restore();
+ q.globalCompositeOperation='source-in';q.fillStyle='#ff3b3b';q.fillRect(0,0,cv.width,cv.height);ctx.drawImage(e,0,0);
+ ctx.strokeStyle='#888';ctx.setLineDash([4,4]);ctx.strokeRect(ox,oy,w,h);ctx.setLineDash([]);
+ ctx.fillStyle='#f33';ctx.beginPath();ctx.arc(ox+p.x*v,oy+p.y*v,5,0,7);ctx.fill();
+ rows[0]._set();rows[1]._set();$('out').textContent=JSON.stringify(settings());
+}
+let d=null;
+cv.onmousedown=e=>d=[e.offsetX,e.offsetY];onmouseup=()=>d=null;
+cv.onmousemove=e=>{if(!d)return;const p=cur();p.x+=(e.offsetX-d[0])/v;p.y+=(e.offsetY-d[1])/v;d=[e.offsetX,e.offsetY];draw()};
+cv.onwheel=e=>{e.preventDefault();const p=cur();p.s=Math.min(20,Math.max(1,p.s*(e.deltaY<0?1.03:.97)));draw()};
+onkeydown=e=>{if(tab!='a'||e.target.tagName=='INPUT')return;const p=cur(),k={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(k){p.x+=k[0];p.y+=k[1];draw();e.preventDefault()}};
+onresize=draw;$('orig').onchange=draw;
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));
+ $('c').style.display=tab=='a'?'block':'none';$('pv').style.display=tab=='a'?'none':'block';tab=='a'?draw():0;refresh()};
+$('img').onchange=()=>{ensure($('img').value);syncUI();proc=null;draw();change()};
+$('auto2').onchange=e=>{A.auto=e.target.checked;$('preset').value='';change()};$('negativ').onchange=e=>{A.negativ=e.target.checked;change()};
+$('hintergrund').onchange=e=>{A.hintergrund=e.target.value;change()};$('kennlinie').onchange=e=>{A.kennlinie=e.target.value;change()};
+$('raster').onchange=e=>{T.raster=+e.target.value;change()};
+$('preset').onchange=e=>{if(PRESETS[e.target.value]){Object.assign(A,PRESETS[e.target.value]);syncUI();change()}};
+$('auto').onclick=async()=>{$('autoinfo').textContent='suche Gesichter ...';try{const r=await post('/api/auto',{settings:settings()},'json');Object.assign(A,r.bearbeitung);$('preset').value='';syncUI();
+ $('autoinfo').textContent=r.gesichter?`${r.gesichter} Gesicht(er) / Hautbereiche erkannt, Werte angepasst. Danach gern nachregeln.`:'Keine Haut gefunden, Werte auf das ganze Motiv bezogen.';change()}catch(e){$('autoinfo').textContent=String(e)}};
+$('save').onclick=async()=>{$('out').textContent=await post('/api/speichern',{settings:settings()},'text')+' (settings.json)'};
+$('build').onclick=async()=>{$('out').textContent='baue ...';try{$('out').textContent=await post('/api/bauen',{settings:settings()},'text')}catch(e){$('out').textContent=String(e)}};
+(async()=>{
+ const F=await (await fetch('/api/bilder')).json();for(const f of F){const o=document.createElement('option');o.value=f;o.textContent=f;$('img').append(o)}
+ try{const c=await (await fetch('settings.json')).json();if(c.bild&&F.includes(c.bild)){$('img').value=c.bild;ensure(c.bild);st[c.bild]={x:c.drehpunkt_px[0],y:c.drehpunkt_px[1],s:c.px_pro_mm,r:c.drehung_grad};T.tmin=c.tmin;T.tmax=c.tmax;T.raster=c.raster_mm||.3;A={...DEF,...c.bearbeitung}}}catch(e){}
+ ensure($('img').value);syncUI();change()})();
+</script>

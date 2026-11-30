@@ -1,0 +1,29 @@
+{
+ "bild": "beispiele/grosse-welle.jpg",
+ "drehpunkt_px": [
+  1000,
+  1114
+ ],
+ "px_pro_mm": 4.92,
+ "drehung_grad": 0,
+ "tmin": 0.8,
+ "tmax": 2.8,
+ "raster_mm": 0.3,
+ "relief_ab_r": 60,
+ "bearbeitung": {
+  "helligkeit": 0.0,
+  "kontrast": 1.5,
+  "gamma": 1.2,
+  "tiefen": 0.0,
+  "schaerfe": 0.3,
+  "details": 0.8,
+  "entrauschen": 0.4,
+  "glaettung": 0.0,
+  "auto": true,
+  "negativ": false,
+  "hintergrund": "hell",
+  "rand_px": 5,
+  "rand_weich": 3,
+  "kennlinie": "log"
+ }
+}
