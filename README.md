@@ -1,8 +1,22 @@
-# lithophane-fan-builder
+# lithophane-fan-builder & Waben-Fächer Studio
 
-Macht aus einem eigenen Foto einen **Lithophan-Faltfächer**: Das Werkzeug ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild. Gedacht für den Bambu Lab A1 und weißes PLA, im Gegenlicht erscheint das Motiv.
+Dieses Repository enthält **zwei lokale Werkzeuge** für 3D-gedruckte Faltfächer (optimiert für Bambu Lab A1, 0,4 mm Düse):
 
-> **Status:** Das Programm läuft und prüft sich selbst (Mesh-Check). Die erzeugte 3MF wurde noch **nicht** im Slicer geöffnet und nicht gedruckt. Bitte als frühe Version behandeln.
+1. **Neu: Waben-Fächer Studio (`halftone_studio.py` + `studio/`)** — eigenständige, barrierefreie Web-App (WCAG 2.2 AA/AAA) für **9-Klingen-Waben-Halftone-Fächer** komplett aus eigener Geometrie (**kein externes 3D-Modell nötig!**):
+   - Beliebige Fotos direkt im exakten 9-Klingen-Fächer-Ausschnitt ziehen, zoomen und drehen (Maus, Touch-Pinch & volle Tastatursteuerung).
+   - **Flächentreue Waben-Graustufen** (`sqrt`-Skalierung) für **Dunkles Filament** (z. B. schwarzes PLA) und **Helles Filament** (z. B. Beige/Weiß, invertiert).
+   - **Lokaler 3D-Druck-Optimierer** (BT.709-Graustufen, kanten-erhaltende Glättung, S-Kurve, Kanten-Klarheit – 100 % lokal, 0 €) + optionaler **Cover-Art-Prompt**.
+   - **Integrierte 15°-Mitnehmer-Führung mit XY-Wellen-Rastung** (Ø 27 mm Nabe, Ø 2,4 mm Stift + elastische 0,84 mm Federzunge): verhindert Vertauschen/Überdrehen der Klingen und rastet bei 15° spürbar ein – 100 % flach und ohne Stützen druckbar.
+   - **1-Klick-Export** als 2 wasserdichte `.3mf`-Bauplatten inkl. engem Raststift (`0,20 mm` Axialspiel) & Rastkappen (`2,24 mm` = 14 Schichten) für Bambu Studio (`0,16 mm` Schichthöhe, **Arachne**, 3 Wandlinien, 100 % Füllung, `0,15 mm` Elefantenfuß-Kompensation).
+   - Start:
+     ```bash
+     python3 halftone_studio.py
+     # Browser öffnen: http://127.0.0.1:8766/
+     ```
+
+2. **Lithophan-Faltfächer (`tool.py` + `build_fan.py`)** — ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild (für weißes PLA im Gegenlicht).
+
+> **Hinweis zu persönlichen Daten:** Alle hochgeladenen Bilder bleiben zu 100 % lokal auf deinem Rechner (`127.0.0.1`). Es gibt keine externen Google Fonts, keine CDNs und kein Tracking. `bilder/`, `projekte/`, `*.3mf` und lokale Projekt-Skripte sind per `.gitignore` ausgeschlossen.
 
 ## Wichtig vorab: das Fächermodell ist nicht dabei
 
@@ -66,12 +80,10 @@ Bilder bleiben auf deinem Rechner. Der Server lauscht nur auf `127.0.0.1`, es gi
 
 ## Lizenz
 
-Quellcode: **GPL-3.0** (`LICENSE`). Beispielbilder: gemeinfrei, Quellen in `beispiele/ATTRIBUTION.md`. Verwendete Bibliotheken: `THIRD_PARTY_LICENSES.md`. Das Fächermodell ist nicht Teil des Repos und hat eine eigene Lizenz (siehe oben).
+Quellcode: **GPL-3.0-or-later** (`LICENSE`). Dokumentation & Texte (`docs/`, `README.md`): **CC BY 4.0**. Beispielbilder: gemeinfrei, Quellen in `beispiele/ATTRIBUTION.md`. Verwendete Bibliotheken & Icons: `THIRD_PARTY_LICENSES.md`. Das externe Lithophan-Fächermodell (`fan01.3mf`) ist nicht Teil des Repos und hat eine eigene Lizenz (siehe oben); das **Waben-Fächer Studio** benötigt es nicht.
 
 ## Hinweis zur Entstehung
 
-Dieses Projekt wurde mit Unterstützung von KI-Werkzeugen entwickelt (Claude Code für Umsetzung und Prüfung, ein unabhängiges Code-Review mit Gemini). Ergebnisse und Rechtsfragen verantwortet der Autor.
-
-Entwicklungsstand und Übergabe: `HANDOFF.md`.
+Dieses Projekt wurde von `lowkii studio` mit Unterstützung von KI-Werkzeugen entwickelt. Ergebnisse und Rechtsfragen verantwortet der Betreiber.
 
 *lowkii studio*

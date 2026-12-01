@@ -10,5 +10,6 @@ Es wird nichts mitgeliefert, die Pakete werden über `requirements.txt` installi
 | Shapely | BSD-3-Clause |
 | Numba | BSD-2-Clause |
 | Pillow | MIT-CMU (HPND) |
+| Phosphor Icons (lokale Inline-SVGs in `studio/index.html`) | MIT |
 
 Nicht verwendet und nicht enthalten: das Fächermodell „Anaxa Folding Fan" (MakerWorld, eigene Lizenz) und `rembg`/`u2net` (nur getestet, nicht eingebaut).

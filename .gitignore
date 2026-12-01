@@ -11,9 +11,15 @@ settings.json
 /*.jpg
 /*.jpeg
 
-# in Arbeit, gehoert nicht zu diesem Stand
+# in Arbeit / private Projekt-Skripte & interne Handoffs (nicht veröffentlichen)
 compose_rakete.py
 settings-rakete.json
+v2_halftone_fan.py
+v2_paar_gta_halftone.py
+HANDOFF.md
+docs/handoff-*.md
 
 __pycache__/
 .DS_Store
+
+projekte/
