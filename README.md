@@ -23,11 +23,11 @@ Gedruckt mit dem Prozessprofil [bambu-a1-stencil-halftone-v2.process.json](docs/
 | :---: | :---: |
 | ![Gegenlicht-Ergebnis](docs/ergebnisse/faecher-v6-gegenlicht-ergebnis.jpg) | ![Draufsicht mit Schraubverschluss](docs/ergebnisse/faecher-v6-flach-schraubverschluss.jpg) |
 
-### 3D-Bauplatten (SolidCraft / `.3mf`-Export)
+### 3D-Bauplatten & Software-Interface
 
-| Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & 4-teiliger Schraubverschluss) |
-| :---: | :---: |
-| ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
+| Waben-Fächer Studio (Browser-UI) | Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & Schraubverschluss) |
+| :---: | :---: | :---: |
+| ![Waben-Fächer Studio UI](docs/ergebnisse/studio-ui-waben-vorschau.jpg) | ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
 
 *(Weitere Details zu den physischen Tests: [Testprotokoll](docs/test-log.md) & [Druckprofil](docs/print-profile.md).)*
 
