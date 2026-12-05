@@ -21,7 +21,8 @@ projects/litophaneFan/
 │                               # Touch/Maus/Tastatur-Steuerung, Adaptive Input Hints, 3MF-Export-Client
 └── docs/
     ├── research.md             # Research, Zielgruppe, Stil-Brief, WCAG-Kontrastmatrix
-    └── plan.md                 # Dieser Umsetzungsplan
+    ├── plan.md                 # Dieser Umsetzungsplan
+    └── release-stories.md      # Release-Stories (Fotos, Studio-UI, GitHub, YouTube, Instagram) + Playbook-Gates
 ```
 
 ### Warum Echtzeit-Waben-Vorschau direkt im Browser (Canvas)?

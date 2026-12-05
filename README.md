@@ -6,13 +6,30 @@ Dieses Repository enthält **zwei lokale Werkzeuge** für 3D-gedruckte Faltfäch
    - Beliebige Fotos direkt im exakten 9-Klingen-Fächer-Ausschnitt ziehen, zoomen und drehen (Maus, Touch-Pinch & volle Tastatursteuerung).
    - **Flächentreue Waben-Graustufen** (`sqrt`-Skalierung) für **Dunkles Filament** (z. B. schwarzes PLA) und **Helles Filament** (z. B. Beige/Weiß, invertiert).
    - **Lokaler 3D-Druck-Optimierer** (BT.709-Graustufen, kanten-erhaltende Glättung, S-Kurve, Kanten-Klarheit – 100 % lokal, 0 €) + optionaler **Cover-Art-Prompt**.
-   - **Integrierte 15°-Mitnehmer-Führung mit XY-Wellen-Rastung** (Ø 27 mm Nabe, Ø 2,4 mm Stift + elastische 0,84 mm Federzunge): verhindert Vertauschen/Überdrehen der Klingen und rastet bei 15° spürbar ein – 100 % flach und ohne Stützen druckbar.
-   - **1-Klick-Export** als 2 wasserdichte `.3mf`-Bauplatten inkl. engem Raststift (`0,20 mm` Axialspiel) & Rastkappen (`2,24 mm` = 14 Schichten) für Bambu Studio (`0,16 mm` Schichthöhe, **Arachne**, 3 Wandlinien, 100 % Füllung, `0,15 mm` Elefantenfuß-Kompensation).
+   - **Integrierte 15°-Mitnehmer-Führung mit XY-Wellen-Rastung** (Ø 18 mm Nabe, `1,44 mm` Klingen, `Ø 2,0 mm` Mitnehmerstift): verhindert Vertauschen/Überdrehen der Klingen und rastet beim Auffächern spürbar ein – flach und ohne Stützen druckbar.
+   - **4-teiliger Schraubverschluss (ohne Metallteile, ohne Brim, ohne Stützen):** liegend gedruckte Hülsenschraube (`M5,9 × 1,60`, Ø `5,90 mm` Lagerschaft in `6,2 mm` Bohrung) + verdrehsichere `24Z`-Rastscheibe (Stirnverzahnung gegen selbsttätiges Aufdrehen) + offene Durchgangsmutter + glatte Linsen-Kopfkappe.
+   - **1-Klick-Export** als 2 wasserdichte `.3mf`-Bauplatten für Bambu Studio (`0,4 mm` Düse, `0,16 mm` Schichthöhe, **Arachne**, `3` Wandlinien, `100 %` Geradlinig/`Rectilinear`, `0,15 mm` Elefantenfuß-Kompensation, kein Brim, keine Stützen).
    - Start:
      ```bash
      python3 halftone_studio.py
      # Browser öffnen: http://127.0.0.1:8766/
      ```
+
+## Echte Druckergebnisse (Bambu Lab A1 · 0,4 mm Düse · Anycubic PLA Schwarz)
+
+Gedruckt mit dem Prozessprofil [bambu-a1-stencil-halftone-v2.process.json](docs/bambu-a1-stencil-halftone-v2.process.json) (`0,16 mm` Schichthöhe, ohne Stützen, ohne Brim):
+
+| Gegenlicht-Wirkung (Waben-Halftone) | Draufsicht (9 Klingen & Linsen-Schraubverschluss) |
+| :---: | :---: |
+| ![Gegenlicht-Ergebnis](docs/ergebnisse/faecher-v6-gegenlicht-ergebnis.jpg) | ![Draufsicht mit Schraubverschluss](docs/ergebnisse/faecher-v6-flach-schraubverschluss.jpg) |
+
+### 3D-Bauplatten (SolidCraft / `.3mf`-Export)
+
+| Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & 4-teiliger Schraubverschluss) |
+| :---: | :---: |
+| ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
+
+*(Weitere Details zu den physischen Tests: [Testprotokoll](docs/test-log.md) & [Druckprofil](docs/print-profile.md).)*
 
 2. **Lithophan-Faltfächer (`tool.py` + `build_fan.py`)** — ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild (für weißes PLA im Gegenlicht).
 
@@ -69,7 +86,8 @@ Im Bambu Studio dann Drucker **A1**, 0,4-mm-Düse, Schichthöhe **0,08 bis 0,12 
 
 ## Grenzen
 
-- Nicht gedruckt und nicht im Slicer geprüft (siehe Status).
+- **Waben-Fächer Studio (`halftone_studio.py`):** Physisch auf dem Bambu Lab A1 (`0,4 mm` Düse, Anycubic PLA Schwarz) gedruckt und getestet (siehe [Testprotokoll](docs/test-log.md)). Hinweis zu PLA: formstabil bis ca. `55 °C` – nicht in praller Sonne oder im heißen Auto lagern.
+- **Lithophan-Faltfächer (`tool.py` / `build_fan.py`):** Nicht gedruckt und nicht im Slicer geprüft.
 - Nabe und Griff sind undurchsichtig. Das Motiv sollte dort nichts Wichtiges zeigen.
 - Das Relief hat die Auflösung des Rasters (Standard 0,3 mm). Feiner ist größer: bei 0,3 mm etwa 1,9 Mio. Dreiecke und 24 MB.
 - Freisteller müssen selbst erstellt werden. Ein getesteter KI-Freisteller (rembg/u2net) war bei lockigem, dunklem Haar schlechter als ein manueller.

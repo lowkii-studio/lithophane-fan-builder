@@ -39,9 +39,13 @@ from v2_stencil_fan import (
     check_manifold,
     extrude_blade_with_interlock,
     extrude_polygon,
-    make_locking_cap,
-    make_snap_pin,
     write_3mf,
+)
+from coupon_schraubverschluss import (
+    make_head_cap,
+    make_serrated_nut,
+    make_serrated_washer,
+    make_sleeve_screw,
 )
 
 LOCK = threading.Lock()
@@ -436,16 +440,20 @@ def export_3mf_from_canvas(motiv_gray: np.ndarray, cfg: dict, base_name: str) ->
                 tx, ty = 36.0 + slot * 48.0, 31.0
             plate2.append((f"Klinge_{i+1:02d}", V, T, tx, ty, 0.0))
 
-    (V_pin, T_pin), vol_pin = make_snap_pin(grip_mm=P["stack_grip_mm"], barb_overhang=0.65)
-    assert not check_manifold(V_pin, T_pin, vol_pin, "Raststift")[0]
-    (V_c1, T_c1), vol_c1 = make_locking_cap(throat_w=4.6)
-    assert not check_manifold(V_c1, T_c1, vol_c1, "Rastkappe_Eng")[0]
-    (V_c2, T_c2), vol_c2 = make_locking_cap(throat_w=4.8)
-    assert not check_manifold(V_c2, T_c2, vol_c2, "Rastkappe_Mittel")[0]
+    smooth_len = max(3.0, P["blade_thickness_mm"] * 9.0 - 2.16)
+    V_screw, T_screw = make_sleeve_screw(smooth_len_mm=smooth_len, thread_len_mm=6.0)
+    assert not check_manifold(V_screw, T_screw, name="Huelsenschraube")[0]
+    V_washer, T_washer = make_serrated_washer()
+    assert not check_manifold(V_washer, T_washer, name="Rastscheibe_DoppelD_24Z")[0]
+    V_nut, T_nut = make_serrated_nut(thread_depth_mm=4.00, clearance_mm=0.18, closed_top=False, top_nub=False)
+    assert not check_manifold(V_nut, T_nut, name="Mutter_Offen_Durchgang")[0]
+    V_cap, T_cap = make_head_cap()
+    assert not check_manifold(V_cap, T_cap, name="Kopf_Abdeckkappe_Linse")[0]
 
-    plate2.append(("Raststift_15mm", V_pin, T_pin, 218.0, 50.0, 0.0))
-    plate2.append(("Rastkappe_Eng_46", V_c1, T_c1, 232.0, 82.0, 0.0))
-    plate2.append(("Rastkappe_Mittel_48", V_c2, T_c2, 232.0, 106.0, 0.0))
+    plate2.append(("Huelsenschraube_Liegend", V_screw, T_screw, 218.0, 44.0, 0.0))
+    plate2.append(("Rastscheibe_DoppelD_24Z", V_washer, T_washer, 232.0, 74.0, 0.0))
+    plate2.append(("Mutter_Offen_Durchgang", V_nut, T_nut, 232.0, 98.0, 0.0))
+    plate2.append(("Kopf_Abdeckkappe_Linse", V_cap, T_cap, 232.0, 122.0, 0.0))
 
     p1_path = os.path.join(EXPORT_DIR, p1_name)
     p2_path = os.path.join(EXPORT_DIR, p2_name)

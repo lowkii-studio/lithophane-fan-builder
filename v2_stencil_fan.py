@@ -16,34 +16,36 @@ from scipy.ndimage import distance_transform_edt
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 
-# === EINE QUELLE DER WAHRHEIT (V2 Parameter, DfAM 0.42 mm Raster) ===
+# === EINE QUELLE DER WAHRHEIT (V6 Stabil + Geschlossene Linsenkappen, Bambu Lab A1) ===
 P = dict(
-    outer_radius_mm=205.0,       # + 13.5 mm Nabenradius = 218.5 mm Gesamtlaenge (schlank & kompakt!)
-    pivot_boss_radius_mm=13.5,   # Ø 27 mm kompakte Griff-Nabe mit 15-deg-Fuehrung + XY-Wellen-Rastung
-    interlock_track_r_mm=8.5,    # Laufkreis-Radius (3.9 mm Innenwand, 2.1 mm Aussenring um Federzunge)
-    interlock_pin_dia_mm=2.4,    # Ø 2.4 mm Mitnehmer-Stift (oben auf Klingen 1..8, druckt stuetzfrei)
-    interlock_slot_w_mm=2.80,    # 2.80 mm Langloch-Breite (0.20 mm Spiel je Seite -> klemmfrei)
-    interlock_pin_h_mm=1.35,     # 1.35 mm Stifthoehe ueber Klinge (0.25 mm Luft zu Klinge i+2)
-    interlock_angle_deg=110.0,   # Abwechselnd -110 deg (links) / +110 deg (rechts) an der Nabe
-    interlock_detent_in_mm=0.44, # Sanfte XY-Wellen-Rastnoppe (~0.16 mm elast. Klick, 0 mm bei 0° & 15°)
-    handle_radius_mm=58.0,       # geschlossener Griff bis r = 58 mm (proportional zum Original)
-    num_blades=9,                # ungerade -> zentrale Raketen-Klinge mittig
-    step_angle_deg=15.0,         # 8 x 15 = 120 deg Mitte-Mitte, 136 deg Gesamtbogen (~380 mm breit)
-    blade_span_deg=16.0,         # 1.0 deg Ueberlappung je Seite fuer stabilen Luftzug
-    blade_thickness_mm=1.60,     # durchgehend gleichmaessig (10 x 0.16 mm), schlanker ~15-17 mm Griff!
+    outer_radius_mm=205.0,       # + 9 mm Nabenradius = 214.0 mm Gesamtlaenge
+    pivot_boss_radius_mm=9.0,    # schlanke Ø 18 mm Nabe
+    handle_half_w_mm=8.6,        # 17.2 mm Griff -> >= 3.0 mm massive Seitenstege links & rechts der Nut!
+    interlock_track_r_even_mm=34.0,  # Griff-Laufkreis fuer Klingen 1, 3, 5, 7 -> Slot in 2, 4, 6, 8
+    interlock_track_r_odd_mm=24.0,   # Griff-Laufkreis fuer Klingen 2, 4, 6, 8 -> Slot in 3, 5, 7, 9
+    interlock_pin_angle_deg=6.9,     # symmetrisch +-6.9 deg im Griff (13.8 deg Hub -> 14.0 deg real!)
+    interlock_slot_deg=13.8,         # 13.8 deg Langloch -> 14.0 deg real = 0 mm Luecke, ~5.5 mm Ueberlappung!
+    interlock_pin_dia_mm=2.0,        # Ø 2.0 mm Mitnehmer-Stift (4.7 Perimeter)
+    interlock_slot_w_mm=2.30,        # 2.30 mm Langloch-Breite (0.15 mm Spiel je Seite -> klemmfrei)
+    interlock_pin_h_mm=1.20,         # 1.20 mm Stifthoehe fuer 1.44 mm Klingen (0.24 mm Luft zu Klinge i+2)
+    interlock_detent_in_mm=0.34,     # Sanfte XY-Wellen-Noppe (~0.14 mm Klick, 0 mm an Anschlaegen)
+    handle_radius_mm=58.0,       # geschlossener Griff bis r = 58 mm
+    num_blades=9,                # ungerade -> zentrale Klinge mittig
+    step_angle_deg=14.0,         # EXAKT synchronisiert mit realer Oeffnung (14.0 deg -> nahtloses Motiv!)
+    blade_span_deg=16.0,         # 2.0 deg Ueberlappung (~5.5 mm bei R=180 mm -> garantiert 0 mm Luecke!)
+    blade_thickness_mm=1.44,     # 9 x 0.16 mm Schichten (+65 % bruchfester als 1.12 mm, immer noch leicht!)
     frame_width_mm=2.52,         # exakt 6 x 0.42 mm umlaufender Rahmen
-    min_bridge_width_mm=1.68,    # exakt 4 x 0.42 mm fuer Stencil-Stege gegen schwebende Inseln
-    min_feature_mm=0.84,         # 2 x 0.42 mm fuer Morphologie, damit feine Buchstaben (R!) offen bleiben
-    min_hole_area_mm2=1.2,       # kleinere Loecher schliessen (sauber fuer 0.4 mm Duese, Buchstaben bleiben offen)
-    pivot_hole_dia_mm=6.4,       # DfAM Gleitlager fuer 4.2x4.2 mm Schaft (Diag 5.94 mm -> 0.23 mm Spiel); spaeter 5.4 mm fuer M4-Buchschraube
-    pin_shaft_mm=4.2,            # liegend gedruckter quadratischer Schaft (Diag 5.94 mm)
-    stack_grip_mm=14.60,         # 9 x 1.60 = 14.40 mm + 0.20 mm sattes axiales Spiel (kein Klappern!)
+    min_bridge_width_mm=1.68,    # exakt 4 x 0.42 mm fuer Stencil-Stege
+    min_feature_mm=0.84,         # 2 x 0.42 mm fuer Morphologie
+    min_hole_area_mm2=1.2,       # kleinere Loecher schliessen
+    pivot_hole_dia_mm=6.2,       # engeres Gleitlager fuer 4.2x4.2 mm Schaft (Diag 5.94 mm -> 0.13 mm Spiel)
+    pin_shaft_mm=4.2,            # liegend gedruckter quadratischer Schaft (Diag 5.94 mm -> bricht nie!)
+    stack_grip_mm=12.80,         # 9 x 1.44 = 12.96 mm -> straffe 2-Stufen-Ratsche 12.80 / 13.40 mm (+ Kappen 2.24 / 2.56)
     bed_size_mm=256.0,           # Bambu Lab A1 Bauraum
-    # Motiv-Mapping (rakete-hund-motiv.png, 2600x1500, Drehpunkt 1300,1380)
     motiv_path=os.path.join(DIR, "rakete-hund-motiv.png"),
     motiv_piv=(1300.0, 1380.0),
-    motiv_px_per_mm=7.65,        # skaliert das 205-mm-Motiv exakt auf 161 mm Radius
-    threshold=178,               # < 178 = solides schwarzes PLA (inkl. Strahlenkranz!), >= 178 = offener Durchbruch
+    motiv_px_per_mm=7.65,
+    threshold=178,
 )
 
 
@@ -210,114 +212,101 @@ def write_3mf(path, objects):
 
 # === KLINGEN-GEOMETRIE & STENCIL-GENERATOR ===
 def blade_outer_polygon(angle_center_deg):
-    """Erzeugt den glatten 2D-Aussen-Umriss einer 205-mm-Klinge (Ø 46 mm Griff-Nabe + Griff + Blueten-Spitze)."""
+    """Erzeugt den schlanken V5-Aussen-Umriss einer 205-mm-Klinge (Ø 18 mm Nabe + fliessender 15.6 mm Griff + Blueten-Spitze)."""
     r_boss = P["pivot_boss_radius_mm"]
+    hw = P["handle_half_w_mm"]
     r_out = P["outer_radius_mm"]
+    r_valley = r_out - 24.0
     half_span = math.radians(P["blade_span_deg"] / 2.0)
 
-    # Lokales Koordinatensystem: Klinge zeigt senkrecht nach +Y (Drehpunkt = 0,0)
-    # 1. Runde Griff-Nabe unten (nimmt 15-deg-Langloch + Mitnehmer-Stift auf)
-    boss = Point(0.0, 0.0).buffer(r_boss, resolution=48)
+    boss = Point(0.0, 0.0).buffer(r_boss, resolution=40)
+    pts = [(-6.5, 2.0)]
+    for r in [14.0, 24.0, 32.0, 42.0, 52.0]:
+        x_lin = 6.5 + (hw - 6.5) * min(1.0, (r - 14.0) / 28.0)
+        x = max(x_lin, r * math.sin(half_span))
+        pts.append((-x, r))
+    for r in np.linspace(58.0, r_valley, 16):
+        pts.append((-r * math.sin(half_span), r))
 
-    # 2. Fliessend verbreiterter Griff + Klingen-Sektor bis zur eleganten spitzbogigen Bluetenspitze
-    pts = []
-    r_valley = r_out - 24.0
-    w_min = 6.5  # schlanker Griffhals oberhalb der Nabe
-    pts.append((-w_min, 2.0))
-    for r in np.linspace(14.0, r_valley, 18):
-        x_sec = r * math.sin(half_span)
-        x = max(w_min, x_sec)
-        y = r * math.cos(half_span)
-        pts.append((-x, y))
-
-    # Spitzbogige Blueten-Oberkante: zwei symmetrische quadratische Bezier-Boegen (rund -> spitz zulaufend)
     x_e = r_valley * math.sin(half_span)
     y_e = r_valley * math.cos(half_span)
     cx_b = x_e * 0.88
     cy_b = y_e + (r_out - y_e) * 0.64
     for t in np.linspace(0.0, 1.0, 16)[1:]:
-        bx = (1 - t) ** 2 * (-x_e) + 2 * (1 - t) * t * (-cx_b) + t ** 2 * 0.0
+        bx = (1 - t) ** 2 * (-x_e) + 2 * (1 - t) * t * (-cx_b)
         by = (1 - t) ** 2 * y_e + 2 * (1 - t) * t * cy_b + t ** 2 * r_out
         pts.append((bx, by))
     for t in np.linspace(0.0, 1.0, 16)[1:]:
-        bx = (1 - t) ** 2 * 0.0 + 2 * (1 - t) * t * cx_b + t ** 2 * x_e
+        bx = 2 * (1 - t) * t * cx_b + t ** 2 * x_e
         by = (1 - t) ** 2 * r_out + 2 * (1 - t) * t * cy_b + t ** 2 * y_e
         pts.append((bx, by))
 
-    for r in np.linspace(r_valley, 14.0, 18)[1:]:
-        x_sec = r * math.sin(half_span)
-        x = max(w_min, x_sec)
-        y = r * math.cos(half_span)
-        pts.append((x, y))
-    pts.append((w_min, 2.0))
+    for r in np.linspace(r_valley, 58.0, 16)[1:]:
+        pts.append((r * math.sin(half_span), r))
+    for r in [52.0, 42.0, 32.0, 24.0, 14.0]:
+        x_lin = 6.5 + (hw - 6.5) * min(1.0, (r - 14.0) / 28.0)
+        x = max(x_lin, r * math.sin(half_span))
+        pts.append((x, r))
+    pts.append((6.5, 2.0))
 
     body = Polygon(pts).buffer(0)
-    full = unary_union([boss, body]).buffer(2.0, resolution=16).buffer(-2.0, resolution=16)
+    full = unary_union([boss, body]).buffer(1.6, resolution=16).buffer(-1.6, resolution=16)
 
-    # Drehloch abziehen
     hole = Point(0.0, 0.0).buffer(P["pivot_hole_dia_mm"] / 2.0, resolution=36)
     return full.difference(hole)
 
 
 def blade_interlock_slot_polygon(blade_idx):
-    """Erzeugt das exakte 15-deg-Bogen-Langloch inkl. XY-Wellen-Rastung (elastische 0.84-mm-PLA-Federzunge)
-    in der Nabe fuer Klinge blade_idx (1..num_blades-1).
-    - Bei 0 deg (geschlossen) & 15 deg (offen): entspannte Endtasche mit hartem Anschlag
-    - Kurz vor 15 deg (bei ~8.5 deg): sanfte XY-Wellen-Noppe drueckt die 0.84-mm-Federzunge um 0.18 mm
-      elastisch nach aussen (Dehnung ~0.5% -> dauerhaft elastisch in PLA) und klickt bei 15 deg ein!
+    """V5 Griff-Langloch (13.8 deg bei R=40 / R=29 mm) + XY-Wellen-Rastung (0.84 mm Federzunge oberhalb).
+    Der offene 13.8-deg-Endanschlag bleibt 100 % massiv -> 0 mm Luecke, ~5.5 mm gleichmaessige Ueberlappung!
     """
     if blade_idx <= 0:
         return Polygon()
     prev = blade_idx - 1
-    alpha_deg = -P["interlock_angle_deg"] if (prev % 2 == 0) else P["interlock_angle_deg"]
-    step = P["step_angle_deg"]
-    r_tr = P["interlock_track_r_mm"]
+    r_tr = P["interlock_track_r_even_mm"] if (prev % 2 == 0) else P["interlock_track_r_odd_mm"]
+    alpha = P["interlock_pin_angle_deg"]
+    step = P["interlock_slot_deg"]
     r_slot = P["interlock_slot_w_mm"] / 2.0
 
-    # 1. Grund-Bogenlangloch von alpha - 15 deg (offen) bis alpha (geschlossen)
-    angs = np.linspace(alpha_deg - step, alpha_deg, 24)
+    angs = np.linspace(alpha - step, alpha, 24)
     arc_pts = [(r_tr * math.sin(math.radians(a)), r_tr * math.cos(math.radians(a))) for a in angs]
-    base_slot = LineString(arc_pts).buffer(r_slot, resolution=16, cap_style=1)
+    slot = LineString(arc_pts).buffer(r_slot, resolution=16, cap_style=1)
 
-    # 2. Sanfte XY-Wellen-Rastnoppe an der Aussenwand bei alpha - 7.5 deg
-    #    (sanfte Engstelle -> ~0.16 mm elastische Auslenkung, 0.00 mm entspannt bei 0 deg & 15 deg!)
-    detent_in = P.get("interlock_detent_in_mm", 0.44)
+    detent_in = P.get("interlock_detent_in_mm", 0.34)
     if detent_in > 0.05:
-        bump_ang = alpha_deg - 7.5
-        r_bump_center = (r_tr + r_slot) + 0.55 - detent_in
-        bx = r_bump_center * math.sin(math.radians(bump_ang))
-        by = r_bump_center * math.cos(math.radians(bump_ang))
-        bump = Point(bx, by).buffer(0.55, resolution=24)
-        base_slot = base_slot.difference(bump).buffer(0)
+        bump_ang = alpha - 10.0
+        bump_r_circ = 0.55
+        r_bump_c = (r_tr + r_slot) + bump_r_circ - detent_in
+        bx = r_bump_c * math.sin(math.radians(bump_ang))
+        by = r_bump_c * math.cos(math.radians(bump_ang))
+        slot = slot.difference(Point(bx, by).buffer(bump_r_circ, resolution=24)).buffer(0)
 
-        # 3. Entlastungsschlitz (0.65 mm breit) aussen hinter der 0.84-mm-Federzunge (r_flex = 11.06 mm)
-        #    Einseitig offen bei alpha - 17 deg -> elastische Kragarm-Federzunge (~6.5 mm lang, ~0.5% Dehnung!)
+        # Entlastungsschlitz strikt INNERHALB der Langloch-Breite (bis alpha - 1.2 deg statt +2.0 deg!)
+        # -> Null Kerbwirkung am rechten Aussensteg, >= 3.0 mm massive Seitenstege links & rechts,
+        #    waehrend die 0.84-mm-Federzunge weiter frei nach oben federt und sauber einrastet!
         r_flex = r_tr + r_slot + 0.84 + 0.325
-        flex_angs = np.linspace(alpha_deg - 17.5, alpha_deg + 16.0, 28)
+        flex_angs = np.linspace(alpha - step + 1.5, alpha - 1.0, 22)
         flex_pts = [(r_flex * math.sin(math.radians(a)), r_flex * math.cos(math.radians(a))) for a in flex_angs]
-        a_cut = math.radians(alpha_deg - 17.5)
+        a_open = math.radians(alpha - 1.0)
         cut_pts = [
-            (r_flex * math.sin(a_cut), r_flex * math.cos(a_cut)),
-            ((r_tr + r_slot - 0.10) * math.sin(a_cut), (r_tr + r_slot - 0.10) * math.cos(a_cut)),
+            (r_flex * math.sin(a_open), r_flex * math.cos(a_open)),
+            ((r_tr + r_slot - 0.15) * math.sin(a_open), (r_tr + r_slot - 0.15) * math.cos(a_open)),
         ]
-        flex_slot = unary_union([
+        flex = unary_union([
             LineString(flex_pts).buffer(0.325, resolution=12, cap_style=1),
             LineString(cut_pts).buffer(0.325, resolution=12, cap_style=1),
         ])
-        return unary_union([base_slot, flex_slot]).buffer(0)
-
-    return base_slot
+        return unary_union([slot, flex]).buffer(0)
+    return slot
 
 
 def blade_interlock_pin_polygon(blade_idx):
-    """Erzeugt den 2D-Kreis fuer den Mitnehmer-Stift auf der Oberseite von Klinge blade_idx (0..num_blades-2)."""
+    """V5 Mitnehmer-Stift (Ø 2.0 mm, abwechselnd R=40 / R=29 mm) auf Klingen 1..8."""
     if blade_idx >= P["num_blades"] - 1:
         return Polygon()
-    alpha_deg = -P["interlock_angle_deg"] if (blade_idx % 2 == 0) else P["interlock_angle_deg"]
-    r_tr = P["interlock_track_r_mm"]
-    px = r_tr * math.sin(math.radians(alpha_deg))
-    py = r_tr * math.cos(math.radians(alpha_deg))
-    return Point(px, py).buffer(P["interlock_pin_dia_mm"] / 2.0, resolution=24)
+    r_tr = P["interlock_track_r_even_mm"] if (blade_idx % 2 == 0) else P["interlock_track_r_odd_mm"]
+    a = math.radians(P["interlock_pin_angle_deg"])
+    return Point(r_tr * math.sin(a), r_tr * math.cos(a)).buffer(P["interlock_pin_dia_mm"] / 2.0, resolution=24)
 
 
 def extrude_blade_with_interlock(blade_idx, blade_poly):
@@ -487,99 +476,117 @@ def build_stencil_blade_2d(blade_idx, motiv_gray):
     return final_poly, center_deg
 
 
-# === RASTSTIFT & RAST-KAPPE (LIEGEND GEDRUCKT FUER SCHERFESTIGKEIT) ===
-def make_snap_pin(grip_mm=None, barb_overhang=0.65):
-    """Liegend gedruckter Schnapp-Raststift mit 2 federnden Rastarmen (faellt nicht auseinander!).
-    Schaft: 4.2 x 4.2 mm (Diagonale 5.94 mm -> 0.23 mm radiales Spiel in 6.4 mm Bohrung).
+# === LIEGEND GEDRUCKTER BEIDSEITIGER RATSCHENBOLZEN (<1.4 % DEHNUNG -> BRICHT NIE!) & GESCHLOSSENE LINSENKAPPEN ===
+def make_snap_pin(grip_mm=None, barb_overhang=0.45, step_mm=0.60):
+    """Liegend gedruckter beidseitiger Ratschenbolzen (Schichten laufen laengs, Dehnung 1.37 % < 2.5 % Limit!).
+    - t_arm = 1.15 mm (slot_w = 1.90 mm), barb_overhang = 0.45 mm -> 0.325 mm Rastbiss je Seite in 4.45 mm Kappe!
+    - Verschwindet komplett IN den geschlossenen Linsenkappen (vorne & hinten schaut NICHTS heraus!).
     """
     if grip_mm is None:
         grip_mm = P["stack_grip_mm"]
     w_shaft = P["pin_shaft_mm"]   # 4.2 mm
     hw = w_shaft / 2.0            # 2.1 mm
-    head_w = 12.6
-    head_l = 2.4
-    throat_l = 2.24               # exakt 14 x 0.16 mm Schichten (= h_cap, kein Rundungsfehler)
-    barb_l = 2.8                  # Laenge der Rastnase (Rampe)
-    slot_w = 1.4                  # Mittelschlitz zwischen den 2 Federarmen
-    slot_depth = 8.5              # tief genug fuer elastische Federung in PLA
+    throat_l = 2.24               # exakt 14 x 0.16 mm Schichten (= Linsenkappe Standard)
+    barb_l = 1.9                  # kompakt, damit Spitze komplett in geschlossener Linsenkappe verschwindet
+    slot_w = 1.90                 # ergibt t_arm = 1.15 mm -> elastisch ohne Bruch!
 
-    x_head_end = head_l
-    x_grip_end = head_l + grip_mm
-    x_barb_base = x_grip_end + throat_l
-    x_tip = x_barb_base + barb_l
+    x_lb = barb_l
+    x_g0 = x_lb + throat_l
+    x_g1 = x_g0 + grip_mm
+    x_rb1 = x_g1 + throat_l
+    x_rb2 = x_rb1 + step_mm
+    x_end = x_rb2 + barb_l
 
-    # 2D Profil in XY (wird um z = 0..w_shaft extrudiert -> 4.2 mm hoch)
+    # Federschlitze tief genug fuer < 1.5 % Dehnung (bei kurzem 3-Klingen-Bolzen mittig 2.2 mm Kern lassen)
+    max_half = max(3.6, (x_end - 2.4) / 2.0)
+    slot_l = min(7.4, max_half)
+    slot_r = min(7.4, max_half)
+
     pts = [
-        (0.0, -head_w / 2.0),
-        (x_head_end, -head_w / 2.0),
-        (x_head_end, -hw),
-        (x_barb_base, -hw),
-        (x_barb_base, -(hw + barb_overhang)),     # 90-Grad Rast-Schulter!
-        (x_barb_base + 0.6, -(hw + barb_overhang)),
-        (x_tip, -(slot_w / 2.0 + 0.55)),          # 35-Grad Einfuehr-Rampe
-        (x_tip, -slot_w / 2.0),
-        (x_tip - slot_depth, -slot_w / 2.0),      # Feder-Schlitz innen
-        (x_tip - slot_depth, +slot_w / 2.0),
-        (x_tip, +slot_w / 2.0),
-        (x_tip, +(slot_w / 2.0 + 0.55)),
-        (x_barb_base + 0.6, +(hw + barb_overhang)),
-        (x_barb_base, +(hw + barb_overhang)),
-        (x_barb_base, +hw),
-        (x_head_end, +hw),
-        (x_head_end, +head_w / 2.0),
-        (0.0, +head_w / 2.0),
+        (0.0, -(slot_w / 2.0)),
+        (0.0, -(slot_w / 2.0 + 0.45)),
+        (x_lb - 0.35, -(hw + barb_overhang)),
+        (x_lb, -(hw + barb_overhang)),
+        (x_lb, -hw),
+        (x_rb1, -hw),
+        (x_rb1, -(hw + barb_overhang)),
+        (x_rb1 + 0.35, -(hw + barb_overhang)),
+        (x_rb2, -hw),
+        (x_rb2, -(hw + barb_overhang)),
+        (x_rb2 + 0.35, -(hw + barb_overhang)),
+        (x_end, -(slot_w / 2.0 + 0.45)),
+        (x_end, -(slot_w / 2.0)),
+        (x_end - slot_r, -(slot_w / 2.0)),
+        (x_end - slot_r, +(slot_w / 2.0)),
+        (x_end, +(slot_w / 2.0)),
+        (x_end, +(slot_w / 2.0 + 0.45)),
+        (x_rb2 + 0.35, +(hw + barb_overhang)),
+        (x_rb2, +(hw + barb_overhang)),
+        (x_rb2, +hw),
+        (x_rb1 + 0.35, +(hw + barb_overhang)),
+        (x_rb1, +(hw + barb_overhang)),
+        (x_rb1, +hw),
+        (x_lb, +hw),
+        (x_lb, +(hw + barb_overhang)),
+        (x_lb - 0.35, +(hw + barb_overhang)),
+        (0.0, +(slot_w / 2.0 + 0.45)),
+        (0.0, +(slot_w / 2.0)),
+        (slot_l, +(slot_w / 2.0)),
+        (slot_l, -(slot_w / 2.0)),
     ]
     poly = Polygon(pts).buffer(0)
     return extrude_polygon(poly, 0.0, w_shaft), poly.area * w_shaft
 
 
-def make_locking_cap(throat_w=4.6):
-    """Rast-Kappe mit gestufter Durchgangsoeffnung: Rastnasen federn durch throat_w und klicken dahinter ein."""
-    r_out = 6.5  # Ø 13.0 mm
-    h_throat = 2.0
-    h_pocket = 2.2
-    outer = Point(0.0, 0.0).buffer(r_out, resolution=40)
-
-    # Unterer Bereich (z = 0..h_throat): rechteckiger Durchgang throat_w x (pin_shaft + 0.4)
+def make_locking_cap(throat_w=4.55, h_base=2.24, closed_top=True):
+    """Komplett GESCHLOSSENE Linsenkopf-Rastkappe (Ø 14.4 mm, 0 Stuetzen, 100 % Manifold):
+    - Unten (z = 0..h_base): rechteckiger Durchgang throat_w x 4.55 mm
+    - Mitte (z = h_base..h_base+2.08): innenliegende Ø 6.8 mm Rast-Kammer (Bolzen-Rastnasen klicken innen ein)
+    - Oben (z = h_base+2.08..h_base+2.88): 100 % GESCHLOSSENE, glatte Linsenkuppel -> Bolzen schaut NICHT heraus!
+    """
+    r_out = 7.2  # Ø 14.4 mm
     hw_x = throat_w / 2.0
-    hw_y = (P["pin_shaft_mm"] + 0.4) / 2.0
+    hw_y = (P["pin_shaft_mm"] + 0.35) / 2.0
     slot_narrow = Polygon([(-hw_x, -hw_y), (hw_x, -hw_y), (hw_x, hw_y), (-hw_x, hw_y)])
-    poly_bot = outer.difference(slot_narrow)
+    poly_base = Point(0.0, 0.0).buffer(r_out, resolution=48).difference(slot_narrow)
 
-    # Oberer Bereich (z = h_throat..h_throat+h_pocket): breitere Rast-Tasche fuer aufgesprungene Nasen
-    pw_x = (P["pin_shaft_mm"] + 2.2) / 2.0
-    pw_y = (P["pin_shaft_mm"] + 0.6) / 2.0
-    slot_wide = Polygon([(-pw_x, -pw_y), (pw_x, -pw_y), (pw_x, pw_y), (-pw_x, pw_y)])
-    poly_top = outer.difference(slot_wide)
+    V_list, T_list = [], []
+    v_off = 0
+    vol_tot = 0.0
 
-    # Beide Stufen als sauber gestapeltes Einzel-Mesh? Besser: eine durchgaengige 2-Zonen-Extrusion
-    # Damit es 1 einzelnes geschlossenes Manifold ohne interne Trennflaeche ist:
-    # Wir bauen 2 getrennte Teile? Nein, wir extrudieren 2 buendige Volumen mit 0.01 mm Ueberlapp?
-    # Noch sauberer: 1 offene Unterseite + 1 gestufte Innenwand?
-    # Am allersaubersten: Beide Ringe als 2 sauber anliegende Volumes im selben 3MF-Objekt oder 2 separate Objekte,
-    # ODER echte gestufte Extrusion! Hier: echte 1-Teil-Extrusion:
-    # (1) Aussenwand 0..h_tot, (2) Unterseite poly_bot bei z=0, (3) Zwischenstufe (poly_bot \ poly_top) bei z=h_throat,
-    # (4) Oberseite poly_top bei z=h_tot!
-    # Pruefe: poly_top ist Teilmenge von poly_bot! Also ist die Stufe bei z=h_throat genau (poly_bot - poly_top),
-    # und wir koennen einfach 2 disjunkte Extrusionen addieren? Nein, einfacher:
-    # - Aeusserer Ring `poly_top` von z=0 bis z=h_throat+h_pocket (durchgehend!)
-    # - Innerer Rast-Kragen `poly_bot.difference(poly_top)` von z=0 bis z=h_throat!
-    # Bambu Studio verschmilzt direkt anliegende Koerper perfekt, aber fuer 100% Einzel-Manifold bauen wir
-    # die Kappe direkt mit 0.002 mm Abstand? Nein: als einzelnes Bauteil mit 2 Komponenten oder
-    # als 2-Stufen-Polygon-Stitching! Machen wir echtes 1-Manifold mit 2-Zonen-Extrusion:
-    V1, T1 = extrude_polygon(poly_bot, 0.0, h_throat)
-    V2, T2 = extrude_polygon(poly_top, h_throat, h_throat + h_pocket)
-    # Beide als 2 Teile einer Baugruppe? Oder ein Ring? Pruefen wir: in 3MF koennen wir einfach
-    # 2 sauber getrennte Objekte (oder 1 geschlossenes Mesh) schreiben. Noch besser:
-    # Wir machen die Kappe als EIN einziges 100%-Manifold ueber `poly_bot` (0..h_throat) + `poly_top` (h_throat..h_tot),
-    # indem wir einfach die Kappe als flache Rast-Scheibe mit `h_throat = 2.2 mm` bauen!
-    # WARTE: Eine flache Rast-Scheibe (2.2 mm dick, Durchgang `throat_w x 4.6 mm`) reicht VOLLKOMMEN aus!
-    # Die Rastnasen stehen einfach 2.6 mm sauber hinter der Scheibe ueber (genau wie eine Unterlegscheibe/Sicherungsring)
-    # -> 100% ein einziges wasserdichtes Manifold, nur 2.2 mm flach (noch schlankerer Griff!!), und man SIEHT sogar,
-    # dass beide Rastnasen voll eingerastet sind!
-    h_cap = 2.24  # exakt 14 x 0.16 mm Schichten (identisch zu throat_l -> sattes 0.20 mm Spiel)
-    V, T = extrude_polygon(poly_bot, 0.0, h_cap)
-    return (V, T), poly_bot.area * h_cap
+    def add_ring(poly, z0, z1):
+        nonlocal v_off, vol_tot
+        Vk, Tk = extrude_polygon(poly, z0, z1)
+        V_list.append(Vk)
+        T_list.append(Tk + v_off)
+        v_off += len(Vk)
+        vol_tot += poly.area * (z1 - z0)
+
+    # 1. Unterer Rastkragen (z = 0..h_base)
+    add_ring(poly_base, 0.0, h_base)
+
+    # 2. Innenliegende Rast-Kammer (18 Schichten a 0.16 mm = 2.88 mm tief -> genug Platz fuer beide Ratschenstufen 2.70 mm!)
+    pocket = Point(0.0, 0.0).buffer(3.40, resolution=40)  # Ø 6.8 mm Kammer (brueckt sauber ohne Stuetzen)
+    h_cav = 2.88
+    n_cav = 18
+    for k in range(1, n_cav + 1):
+        t = k / float(n_cav + 6.0)
+        r_k = max(4.80, r_out * math.sqrt(max(0.25, 1.0 - t * t * 0.62)))
+        ring_poly = Point(0.0, 0.0).buffer(r_k, resolution=48).difference(pocket)
+        z0 = h_base + (k - 1) * 0.16 - 0.04
+        z1 = h_base + k * 0.16
+        add_ring(ring_poly, z0, z1)
+
+    # 3. Geschlossene Linsenkuppel oben (5 massive 0.16-mm-Schichten = 0.80 mm -> 100 % blickdicht & glatt!)
+    if closed_top:
+        z_roof_start = h_base + h_cav
+        for m in range(5):
+            r_m = [5.15, 4.75, 4.20, 3.45, 2.40][m]
+            z0 = z_roof_start + m * 0.16 - 0.04
+            z1 = z_roof_start + (m + 1) * 0.16
+            add_ring(Point(0.0, 0.0).buffer(r_m, resolution=48), z0, z1)
+
+    return (np.vstack(V_list), np.vstack(T_list)), vol_tot
 
 
 # === PASSUNGS-COUPON (~15 MIN, ~6 g PLA) ===
@@ -707,20 +714,31 @@ def build_fan(write_mesh=True):
                 ty = 42.0
             plate2.append((f"Klinge_{i+1:02d}", V, T, tx, ty, 0.0))
 
-    # Raststift + 2 Kappen (eng & mittel) auf Platte 2 legen
-    (V_pin, T_pin), vol_pin = make_snap_pin(grip_mm=P["stack_grip_mm"], barb_overhang=0.65)
-    err, _ = check_manifold(V_pin, T_pin, vol_pin, "Raststift")
-    assert not err, f"Raststift FEHLER: {err}"
-    (V_c1, T_c1), vol_c1 = make_locking_cap(throat_w=4.6)
-    err, _ = check_manifold(V_c1, T_c1, vol_c1, "Rastkappe_Eng")
-    assert not err, f"Rastkappe_Eng FEHLER: {err}"
-    (V_c2, T_c2), vol_c2 = make_locking_cap(throat_w=4.8)
-    err, _ = check_manifold(V_c2, T_c2, vol_c2, "Rastkappe_Mittel")
-    assert not err, f"Rastkappe_Mittel FEHLER: {err}"
+    # Schraubverschluss-Set (liegende Huelsenschraube + Rastscheibe + offene Mutter + Kopfkappe) auf Platte 2
+    from coupon_schraubverschluss import (
+        make_head_cap,
+        make_serrated_nut,
+        make_serrated_washer,
+        make_sleeve_screw,
+    )
+    smooth_len = max(3.0, P["blade_thickness_mm"] * 9.0 - 2.16)
+    V_screw, T_screw = make_sleeve_screw(smooth_len_mm=smooth_len, thread_len_mm=6.0)
+    err, _ = check_manifold(V_screw, T_screw, name="Huelsenschraube")
+    assert not err, f"Huelsenschraube FEHLER: {err}"
+    V_washer, T_washer = make_serrated_washer()
+    err, _ = check_manifold(V_washer, T_washer, name="Rastscheibe_DoppelD_24Z")
+    assert not err, f"Rastscheibe FEHLER: {err}"
+    V_nut, T_nut = make_serrated_nut(thread_depth_mm=4.00, clearance_mm=0.18, closed_top=False, top_nub=False)
+    err, _ = check_manifold(V_nut, T_nut, name="Mutter_Offen_Durchgang")
+    assert not err, f"Mutter FEHLER: {err}"
+    V_cap, T_cap = make_head_cap()
+    err, _ = check_manifold(V_cap, T_cap, name="Kopf_Abdeckkappe_Linse")
+    assert not err, f"Kopfkappe FEHLER: {err}"
 
-    plate2.append(("Raststift_15mm", V_pin, T_pin, 20.0, 224.0, 0.0))
-    plate2.append(("Rastkappe_Eng_46", V_c1, T_c1, 65.0, 228.0, 0.0))
-    plate2.append(("Rastkappe_Mittel_48", V_c2, T_c2, 88.0, 228.0, 0.0))
+    plate2.append(("Huelsenschraube_V6_Liegend", V_screw, T_screw, 20.0, 224.0, 0.0))
+    plate2.append(("Rastscheibe_DoppelD_24Z", V_washer, T_washer, 65.0, 228.0, 0.0))
+    plate2.append(("Mutter_Offen_Durchgang", V_nut, T_nut, 88.0, 228.0, 0.0))
+    plate2.append(("Kopf_Abdeckkappe_Linse", V_cap, T_cap, 111.0, 228.0, 0.0))
 
     # Bauraum-Check (alle Teile innerhalb [5, 251] mm!)
     for pl_name, pl in [("Platte 1", plate1), ("Platte 2", plate2)]:
