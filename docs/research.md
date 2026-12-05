@@ -61,6 +61,12 @@
 | **Hell (Warmes Papier)** | `#FAF6EE` (Creme) | `#8A3B08` (Gebranntes Terracotta) | **7,4 : 1** | AAA |
 | **Hell (Karte)** | `#FFFFFF` (Weiß) | `#4A433B` (Sekundärtext) | **9,8 : 1** | AAA |
 
+- **Social- & Editorial-Stil (`projekte/social/`, 4:5 `1080×1350 px`):**
+  - **Layout:** Full-Bleed-Fotos (`#141311` Anthrazit-Verlauf als Scrim) bzw. dunkler `#141311`-Fond mit subtilem Wabengitter (`#2A261E`).
+  - **Typografie-Hierarchie:**
+    - **Headlines:** `Avenir Next Condensed Heavy` (`84 px` / `64 px`, Großbuchstaben, Warmweiß `#FAF6EE` + Honig-Gold `#F2B705` für den Fokus-Satz).
+    - **Sublines:** `Avenir Next Demi Bold` (`30 px` / `27 px`, `#E8E2D6`) mit vertikalem **`5 px` Honig-Gold-Akzentbalken (`#F2B705`)** links.
+    - **Badges & Metadaten:** `SFNSMono` (`21 px`) für Kategorie-Pills (`#F2B705` auf `#141311`), `@lowkii.studio` und Seitennummer (`01/05`–`05/05`).
 - **Accessibility-Pflichten (BFSG / WCAG 2.2 AA):**
   - Vollständige **Tastaturbedienung** inkl. Bildverschiebung per Pfeiltasten (`Shift` = fein), Zoom per `+`/`-`, Drehen per `[`/`]`, Reset per `0`.
   - **Adaptive Input Hints:** Bedienhinweise schalten automatisch zwischen `Maus`, `Touch` und `Tastatur` um (`aria-keyshortcuts` für Screenreader).
@@ -69,6 +75,29 @@
 
 ---
 
-## 5. Datenschutz, Recht & Haftung
+## 5. Zielgruppen, Einsatzorte & Markenbrief (nach `playbook/research-guide.md`)
+
+### 5.1 Warum eigene Bilder auf einem Klappfächer?
+- **Einzigartigkeit statt Massenware:** Auf Events sieht man überall dieselben gekauften Standard-Fächer. Ein eigenes Motiv (Crew-Logo, DJ-/Festival-Referenz, Porträt, Illustration, Insider-Witz) macht den Fächer zum persönlichen Statement und Gesprächsstarter.
+- **Lichtspiel im Gegenlicht:** Durch die flächentreuen Waben-Durchbrüche leuchtet das Motiv vor Club-Spotlights, Bühnenlicht, Kerzen oder Sonnenuntergang wie ein grafischer Scherenschnitt.
+
+### 5.2 Segmente & Bewertung (1–5 Punkte)
+| Segment (Job-to-be-Done) | Schmerz | Notlösung heute | Erreichbarkeit | Risiko (inv.) | Gesamt |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Club-, Techno- & Festival-Szene** *(„Wenn es auf dem Floor heiß wird, will ich einen stabilen Fächer mit eigenem Motiv, der im Spotlight wirkt und beim energischen Wedeln hält.“)* | 5 | 4 | 5 | 5 | **19** |
+| **2. Social-Dancer (Salsa, Bachata, Lindy Hop)** *(„Zwischen heißen Tänzen will ich einen leichten, griffigen Fächer, der einhändig öffnet und zu meinem Outfit passt.“)* | 4 | 4 | 4 | 5 | **17** |
+| **3. Persönliche Geschenke & Events (Hochzeit, Geburtstag, Pride)** *(„Ich will ein persönliches Unikat aus einem Foto drucken, ohne im CAD zu basteln.“)* | 4 | 4 | 4 | 5 | **17** |
+
+### 5.3 Beachhead-Erstzielgruppe (MLP)
+> „Dieses Produkt ist für **3D-Druck-Maker:innen und Event-Gänger:innen (Techno, Festivals, Salsa-Socials)**, die **auf heißen Tanzflächen heute nur generische, klapprige Kauf-Fächer** haben. Sie lieben es, weil **ihr eigenes Foto im Gegenlicht aufleuchtet und der Schraubverschluss auch beim kräftigen Wedeln hält**.“
+
+### 5.4 Kanäle & Markenbrief
+- **Kanäle (max. 2 fürs MLP):** **YouTube Shorts** (suchbasiert, zeigt Falt- & Gegenlicht-Effekt) + **Instagram (`@lowkii.studio`)** (visuelle Community).
+- **Tonalität:** *direkt, bildhaft, einladend* (Erlebnis & Szene zuerst, Druckdaten als Service dahinter; Ich-Form als `lowkii studio`, keine roten Wörter).
+- **Hinweis zur Produktsicherheit:** PLA ist bis ca. `55 °C` formstabil – nicht in praller Sonne oder im heißen Auto liegen lassen.
+
+---
+
+## 6. Datenschutz, Recht & Haftung
 - **100 % lokal:** Alle hochgeladenen Bilder werden ausschließlich im Browser und im lokalen Python-Server (`127.0.0.1`) verarbeitet – kein Cloud-Upload, keine Tracking-Skripte, keine externen Schrift-/Icon-CDNs.
 - **Sicherheitshinweis:** Kein medizinisches/reguliertes Produkt; kurzer Hinweis im Export-Bereich, dass PLA bis ca. 55 °C formstabil ist (nicht im heißen Auto liegen lassen).
