@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 rm -rf _site && mkdir -p _site/beispiele
 cp studio/index.html studio/app.js studio/styles.css _site/
 cp halftone_studio.py v2_stencil_fan.py coupon_schraubverschluss.py web/web_api.py web/pyodide-shim.js LICENSE THIRD_PARTY_LICENSES.md _site/
-cp beispiele/grosse-welle.jpg beispiele/einstein-1921.jpg beispiele/ATTRIBUTION.md _site/beispiele/
+cp beispiele/grosse-welle.jpg beispiele/van-gogh-1887.jpg beispiele/ATTRIBUTION.md _site/beispiele/
 sed 's|<script src="app.js" defer></script>|<script src="pyodide-shim.js" defer></script>\
   &|' studio/index.html > _site/index.html
 grep -q pyodide-shim.js _site/index.html

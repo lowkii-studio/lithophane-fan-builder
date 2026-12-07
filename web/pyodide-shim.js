@@ -4,7 +4,7 @@
   "use strict";
   const BASE = new URL("pyodide/", document.baseURI).href; // selbst gehostet, kein fremder Server
   const PY = ["halftone_studio.py", "v2_stencil_fan.py", "coupon_schraubverschluss.py", "web_api.py"];
-  const SAMPLES = ["grosse-welle.jpg", "einstein-1921.jpg"];
+  const SAMPLES = ["grosse-welle.jpg", "van-gogh-1887.jpg"];
   const nativeFetch = window.fetch.bind(window);
   const names = new Map(); // Blob-URL -> Dateiname
 

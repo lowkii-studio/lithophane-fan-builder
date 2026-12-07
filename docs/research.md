@@ -40,7 +40,7 @@
 - **Sofort-Vertrauen durch 3 Ansichtsmodi:** `Original` (zum Positionieren), `Waben-Vorschau` (echte 1:1-Waben) und `1,5 m Abstand` (zeigt realistisch, wie das Auge die Graustufen mischt).
 - **Kuratierte Bildbeispiele (1-Klick-Start, gemeinfrei):**
   1. *Die große Welle vor Kanagawa* (Hokusai, Public Domain – starker Kontrast)
-  2. *Albert Einstein 1921* (Public Domain – klassisches Graustufen-Porträt)
+  2. *Vincent van Gogh, Selbstbildnis mit Strohhut 1887* (Met Museum, CC0 – Graustufen-Porträt)
 
 ---
 

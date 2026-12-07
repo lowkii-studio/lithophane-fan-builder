@@ -27,9 +27,9 @@ Gedruckt mit dem Prozessprofil [bambu-a1-stencil-halftone-v2.process.json](docs/
 
 ### 3D-Bauplatten & Software-Interface
 
-| Waben-Fächer Studio (Browser-UI) | Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & Schraubverschluss) |
+| Waben-Vorschau aus dem Studio | Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & Schraubverschluss) |
 | :---: | :---: | :---: |
-| ![Waben-Fächer Studio UI](docs/ergebnisse/studio-ui-waben-vorschau.jpg) | ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
+| ![Waben-Vorschau aus dem Studio](docs/ergebnisse/studio-waben-vorschau.png) | ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
 
 *(Weitere Details zu den physischen Tests: [Testprotokoll](docs/test-log.md) & [Druckprofil](docs/print-profile.md).)*
 
@@ -49,7 +49,7 @@ Aus der Datei abgeleitete Dinge (Klingenmaße, Fächermaske, Ergebnis-3MF) werde
 Zwei gemeinfreie Motive liegen in `beispiele/` (Quellen: `beispiele/ATTRIBUTION.md`). Links das Original, rechts nach der Bildbearbeitung (Schwarzweiß, Tonwerte für Durchlicht):
 
 ![Die große Welle](docs/beispiele/grosse-welle-vorher-nachher.jpg)
-![Einstein 1921](docs/beispiele/einstein-1921-vorher-nachher.jpg)
+![Van Gogh, Selbstbildnis mit Strohhut](docs/beispiele/van-gogh-1887-vorher-nachher.jpg)
 
 ## Voraussetzungen
 

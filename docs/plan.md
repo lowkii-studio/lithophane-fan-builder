@@ -46,7 +46,7 @@ projects/litophaneFan/
      - `1,5 m Abstand` (realistische Betrachtungsabstand-Simulation)
    - **Kompakte Bühnen-Werkzeugleiste** darunter: Zoom `−` / Slider / `+`, Drehen `↺` / `↻`, `Einpassen`, `Zentrieren` – plus dynamischer Eingabehinweis (passt sich automatisch an Maus / Touch / Tastatur an).
 3. **Geführtes 3-Schritte-Seitenpanel (rechts, auf Mobilgeräten sauber darunter):**
-   - **`01` Motiv wählen:** Großflächige Drag-&-Drop-Zone + Button „Eigenes Bild öffnen“ (JPG, PNG, WebP) + **3 anklickbare Bildbeispiele** mit Vorschaubild & Kurzbeschreibung (*Paar & Skyline*, *Große Welle*, *Albert Einstein*).
+   - **`01` Motiv wählen:** Großflächige Drag-&-Drop-Zone + Button „Eigenes Bild öffnen“ (JPG, PNG, WebP) + **3 anklickbare Bildbeispiele** mit Vorschaubild & Kurzbeschreibung (*Paar & Skyline*, *Große Welle*, *Van Gogh*).
    - **`02` 3D-Druck-Stil:** 3 klare Presets als große Auswahlkarten:
      - *Fein / Porträt* (`Pitch 1,75 mm`, `0,65–1,28 mm`, `Gamma 1,45`, Kontur-Schutz hoch)
      - *Ausgewogen* (`Pitch 1,90 mm`, `0,70–1,40 mm`, `Gamma 1,35`)

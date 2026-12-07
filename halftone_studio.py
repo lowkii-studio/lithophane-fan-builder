@@ -70,14 +70,14 @@ SAMPLES = [
         "transform": {"tx": 0.0, "ty": -14.0, "scale": 1.08, "rot": 0.0, "fit": "cover"},
     },
     {
-        "id": "einstein",
-        "title": "Albert Einstein (1921)",
-        "subtitle": "Klassisches Porträt",
+        "id": "van-gogh",
+        "title": "Vincent van Gogh (1887)",
+        "subtitle": "Selbstbildnis mit Strohhut",
         "tag": "Feine Graustufen",
-        "alt": "Historisches Schwarz-Weiß-Porträt von Albert Einstein aus dem Jahr 1921",
-        "rel_path": os.path.join("beispiele", "einstein-1921.jpg"),
+        "alt": "Gemaltes Selbstbildnis von Vincent van Gogh mit Strohhut aus dem Jahr 1887",
+        "rel_path": os.path.join("beispiele", "van-gogh-1887.jpg"),
         "preset": "portrait",
-        "transform": {"tx": 0.0, "ty": -58.0, "scale": 1.04, "rot": 0.0, "fit": "cover"},
+        "transform": {"tx": 0.0, "ty": -20.0, "scale": 0.66, "rot": 0.0, "fit": "cover"},
     },
 ]
 

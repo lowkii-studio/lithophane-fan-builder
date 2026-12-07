@@ -30,7 +30,7 @@ if __name__ == "__main__":  # Selbsttest: alle Routen, die die Oberflaeche brauc
 
     for p in ("/api/geometry", "/api/samples", "/api/style-info"):
         assert call("GET", p)[0] == 200, p
-    img = base64.b64encode(call("GET", "/api/sample-image/einstein")[2]).decode()
+    img = base64.b64encode(call("GET", "/api/sample-image/van-gogh")[2]).decode()
     code, _, raw = call("POST", "/api/export-3mf", json.dumps({"imageDataUrl": "data:image/jpeg;base64," + img}))
     res = json.loads(raw)
     assert code == 200 and res["ok"], res
