@@ -191,7 +191,7 @@
         </header>
 
         <div class="dropzone" id="dropzone">
-          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label="Eigenes Bild auswählen" tabindex="-1" />
           <button type="button" id="btn-upload" class="upload-trigger">
             <span class="upload-icon" aria-hidden="true">
               <svg width="22" height="22"><use href="#ph-upload"/></svg>
@@ -277,6 +277,42 @@
             <p class="step-desc">Flächentreue Lochgrößen für saubere Schattierungen</p>
           </div>
         </header>
+
+        <div class="filament-block">
+          <p class="block-label" id="blades-label">Fächer-Größe (Klingen)</p>
+          <div class="filament-grid" role="group" aria-labelledby="blades-label">
+            <button type="button" class="filament-btn blade-count-btn is-active" data-blades="9" aria-pressed="true">
+              <span class="filament-copy">
+                <span class="filament-name">9 Klingen (135°)</span>
+                <span class="filament-sub">2 Bauplatten · kompakt</span>
+              </span>
+            </button>
+            <button type="button" class="filament-btn blade-count-btn" data-blades="12" aria-pressed="false">
+              <span class="filament-copy">
+                <span class="filament-name">12 Klingen (180°)</span>
+                <span class="filament-sub">Voller Halbkreis · 3 Bauplatten</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filament-block">
+          <p class="block-label" id="thickness-label">Klingenstärke (0,16 mm Raster)</p>
+          <div class="preset-grid" role="group" aria-labelledby="thickness-label">
+            <button type="button" class="preset-btn thickness-btn" data-thickness="1.28" aria-pressed="false">
+              <span class="preset-name">1,28 mm · Schlank &amp; leicht</span>
+              <span class="preset-meta" id="meta-thick-128">8 Schichten · ~61 g PLA · verstärkte Nut</span>
+            </button>
+            <button type="button" class="preset-btn thickness-btn is-active" data-thickness="1.44" aria-pressed="true">
+              <span class="preset-name">1,44 mm · Standard (getestet)</span>
+              <span class="preset-meta" id="meta-thick-144">9 Schichten · ~69 g PLA · hohe Biegefestigkeit</span>
+            </button>
+            <button type="button" class="preset-btn thickness-btn" data-thickness="1.60" aria-pressed="false">
+              <span class="preset-name">1,60 mm · Extra steif</span>
+              <span class="preset-meta" id="meta-thick-160">10 Schichten · ~76 g PLA · maximale Steifigkeit</span>
+            </button>
+          </div>
+        </div>
 
         <div class="filament-block">
           <p class="block-label" id="filament-label">Filament-Farbe</p>
@@ -396,6 +432,10 @@
             <dd id="metric-bridge" class="mono-readout">0,47 mm</dd>
           </div>
           <div class="metric-box">
+            <dt>Gewicht (PLA)</dt>
+            <dd id="metric-weight" class="mono-readout">~69 g</dd>
+          </div>
+          <div class="metric-box">
             <dt>Status A1</dt>
             <dd id="metric-status" class="status-ok">
               <svg width="14" height="14" aria-hidden="true"><use href="#ph-check"/></svg>
@@ -412,16 +452,7 @@
         <p class="export-status" id="export-status" role="status" aria-live="polite"></p>
 
         <div class="download-list" id="download-list" hidden>
-          <a id="dl-plate1" class="dl-btn" download>
-            <svg width="18" height="18" aria-hidden="true"><use href="#ph-download"/></svg>
-            <span>Platte 1 (Klingen 1–5)</span>
-            <small id="dl-plate1-size" class="mono-readout"></small>
-          </a>
-          <a id="dl-plate2" class="dl-btn" download>
-            <svg width="18" height="18" aria-hidden="true"><use href="#ph-download"/></svg>
-            <span>Platte 2 (Klingen 6–9 + Schraubverschluss)</span>
-            <small id="dl-plate2-size" class="mono-readout"></small>
-          </a>
+          <div id="dl-plates" class="download-list"></div>
           <a id="dl-preview" class="dl-btn dl-btn-subtle" download>
             <svg width="18" height="18" aria-hidden="true"><use href="#ph-eye"/></svg>
             <span>2D-Waben-Vorschau (PNG)</span>

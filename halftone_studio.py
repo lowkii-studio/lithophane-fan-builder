@@ -82,48 +82,65 @@ SAMPLES = [
 ]
 
 
-def get_fan_geometry_payload() -> dict:
-    """Liefert die exakten 9-Klingen-Konturen in globalen Fächer-Millimetern (Drehpunkt = 0,0)."""
-    blades = []
-    n = P["num_blades"]
-    for i in range(n):
-        center_deg = (i - (n - 1) / 2.0) * P["step_angle_deg"]
-        outer = blade_outer_polygon(center_deg)
-        rad = math.radians(center_deg)
-        ca, sa = math.cos(rad), math.sin(rad)
+ALLOWED_THICKNESS = (1.28, 1.44, 1.60)
 
-        def to_global(coords):
-            out = []
-            for lx, ly in coords:
-                gx = lx * ca + ly * sa
-                gy = -lx * sa + ly * ca
-                out.append([round(float(gx), 2), round(float(gy), 2)])
-            return out
 
-        blades.append(
-            {
-                "index": i,
-                "label": i + 1,
-                "angle_deg": center_deg,
-                "outer": to_global(outer.exterior.coords),
+def _apply_fan_params(num_blades: int, blade_thickness_mm: float):
+    n = max(7, min(13, int(num_blades)))
+    thick = min(ALLOWED_THICKNESS, key=lambda v: abs(v - float(blade_thickness_mm)))
+    P["num_blades"] = n
+    P["blade_thickness_mm"] = thick
+    P["interlock_pin_h_mm"] = round(thick - 0.24, 2)
+    return n, thick
+
+
+def get_fan_geometry_payload(num_blades: int = 9, blade_thickness_mm: float = 1.44) -> dict:
+    """Liefert die exakten Klingen-Konturen in globalen Fächer-Millimetern (Drehpunkt = 0,0)."""
+    with LOCK:
+        old_n, old_t, old_h = P["num_blades"], P["blade_thickness_mm"], P["interlock_pin_h_mm"]
+        try:
+            n, thick = _apply_fan_params(num_blades, blade_thickness_mm)
+            blades = []
+            for i in range(n):
+                center_deg = (i - (n - 1) / 2.0) * P["step_angle_deg"]
+                outer = blade_outer_polygon(center_deg)
+                rad = math.radians(center_deg)
+                ca, sa = math.cos(rad), math.sin(rad)
+
+                def to_global(coords):
+                    out = []
+                    for lx, ly in coords:
+                        gx = lx * ca + ly * sa
+                        gy = -lx * sa + ly * ca
+                        out.append([round(float(gx), 2), round(float(gy), 2)])
+                    return out
+
+                blades.append(
+                    {
+                        "index": i,
+                        "label": i + 1,
+                        "angle_deg": center_deg,
+                        "outer": to_global(outer.exterior.coords),
+                    }
+                )
+
+            return {
+                "num_blades": n,
+                "outer_radius_mm": P["outer_radius_mm"],
+                "handle_radius_mm": P["handle_radius_mm"],
+                "pivot_boss_radius_mm": P["pivot_boss_radius_mm"],
+                "pivot_hole_dia_mm": P["pivot_hole_dia_mm"],
+                "step_angle_deg": P["step_angle_deg"],
+                "blade_span_deg": P["blade_span_deg"],
+                "blade_thickness_mm": thick,
+                "canvas_w": CANVAS_W,
+                "canvas_h": CANVAS_H,
+                "canvas_piv": list(CANVAS_PIV),
+                "canvas_px_per_mm": CANVAS_PX_PER_MM,
+                "blades": blades,
             }
-        )
-
-    return {
-        "num_blades": n,
-        "outer_radius_mm": P["outer_radius_mm"],
-        "handle_radius_mm": P["handle_radius_mm"],
-        "pivot_boss_radius_mm": P["pivot_boss_radius_mm"],
-        "pivot_hole_dia_mm": P["pivot_hole_dia_mm"],
-        "step_angle_deg": P["step_angle_deg"],
-        "blade_span_deg": P["blade_span_deg"],
-        "blade_thickness_mm": P["blade_thickness_mm"],
-        "canvas_w": CANVAS_W,
-        "canvas_h": CANVAS_H,
-        "canvas_piv": list(CANVAS_PIV),
-        "canvas_px_per_mm": CANVAS_PX_PER_MM,
-        "blades": blades,
-    }
+        finally:
+            P["num_blades"], P["blade_thickness_mm"], P["interlock_pin_h_mm"] = old_n, old_t, old_h
 
 
 FAN_GEOMETRY_CACHE = get_fan_geometry_payload()
@@ -369,58 +386,65 @@ def export_3mf_from_canvas(motiv_gray: np.ndarray, cfg: dict, base_name: str) ->
         "invert": bool(cfg.get("invert", False)),
     }
 
-    lum_field = prepare_luminance_field(motiv_gray, safe_cfg)
-    polys = []
-    total_holes = 0
-    for i in range(P["num_blades"]):
-        pg, ang, nh = build_blade_2d(i, lum_field, safe_cfg)
-        polys.append((i, ang, pg))
-        total_holes += nh
+    old_n, old_t, old_h = P["num_blades"], P["blade_thickness_mm"], P["interlock_pin_h_mm"]
+    try:
+        n_blades, b_thick = _apply_fan_params(
+            cfg.get("num_blades", 9),
+            cfg.get("blade_thickness_mm", 1.44),
+        )
+        lum_field = prepare_luminance_field(motiv_gray, safe_cfg)
+        polys = []
+        total_holes = 0
+        for i in range(n_blades):
+            pg, ang, nh = build_blade_2d(i, lum_field, safe_cfg)
+            polys.append((i, ang, pg))
+            total_holes += nh
 
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    slug = sanitize_slug(base_name)
-    p1_name = f"waben-faecher-{slug}-{stamp}-platte1.3mf"
-    p2_name = f"waben-faecher-{slug}-{stamp}-platte2.3mf"
-    prev_name = f"waben-faecher-{slug}-{stamp}-vorschau.png"
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        slug = sanitize_slug(base_name)
+        prev_name = f"waben-faecher-{slug}-{stamp}-vorschau.png"
 
-    # 2D-Vorschau speichern (Dunkles Filament vor hellem Grund / Helles Filament vor dunklem Grund)
-    scale = 4.5
-    W_img, H_img = 1920, 1140
-    cx, cy = W_img // 2, H_img - 105
-    is_light_fil = safe_cfg["invert"]
-    bg_col = (24, 24, 26) if is_light_fil else (246, 248, 252)
-    img = np.full((H_img, W_img, 3), bg_col, np.uint8)
-    for i, ang, pg in polys:
-        rad = math.radians(ang)
-        ca, sa = math.cos(rad), math.sin(rad)
+        # 2D-Vorschau speichern (Dunkles Filament vor hellem Grund / Helles Filament vor dunklem Grund)
+        scale = 4.5
+        W_img, H_img = 1920, 1140
+        cx, cy = W_img // 2, H_img - 105
+        is_light_fil = safe_cfg["invert"]
+        bg_col = (24, 24, 26) if is_light_fil else (246, 248, 252)
+        img = np.full((H_img, W_img, 3), bg_col, np.uint8)
+        for i, ang, pg in polys:
+            rad = math.radians(ang)
+            ca, sa = math.cos(rad), math.sin(rad)
 
-        def to_px(coords):
-            arr = np.array(coords)
-            gx = arr[:, 0] * ca + arr[:, 1] * sa
-            gy = -arr[:, 0] * sa + arr[:, 1] * ca
-            return np.round(np.column_stack([cx + gx * scale, cy - gy * scale])).astype(np.int32)
+            def to_px(coords):
+                arr = np.array(coords)
+                gx = arr[:, 0] * ca + arr[:, 1] * sa
+                gy = -arr[:, 0] * sa + arr[:, 1] * ca
+                return np.round(np.column_stack([cx + gx * scale, cy - gy * scale])).astype(np.int32)
 
-        m = np.zeros((H_img, W_img), np.uint8)
-        cv2.fillPoly(m, [to_px(pg.exterior.coords)], 255)
-        for intr in pg.interiors:
-            cv2.fillPoly(m, [to_px(intr.coords)], 0)
-        if is_light_fil:
-            img[m > 127] = (200, 219, 230) if (i % 2 == 0) else (186, 208, 221)  # BGR warmes Beige
-            cv2.polylines(img, [to_px(pg.exterior.coords)], True, (130, 145, 155), 1, cv2.LINE_AA)
-        else:
-            shade = 18 + (i % 2) * 7
-            img[m > 127] = (shade, shade, shade + 2)
-            cv2.polylines(img, [to_px(pg.exterior.coords)], True, (70, 70, 76), 1, cv2.LINE_AA)
-    cv2.imwrite(os.path.join(EXPORT_DIR, prev_name), img)
+            m = np.zeros((H_img, W_img), np.uint8)
+            cv2.fillPoly(m, [to_px(pg.exterior.coords)], 255)
+            for intr in pg.interiors:
+                cv2.fillPoly(m, [to_px(intr.coords)], 0)
+            if is_light_fil:
+                img[m > 127] = (200, 219, 230) if (i % 2 == 0) else (186, 208, 221)
+                cv2.polylines(img, [to_px(pg.exterior.coords)], True, (130, 145, 155), 1, cv2.LINE_AA)
+            else:
+                shade = 18 + (i % 2) * 7
+                img[m > 127] = (shade, shade, shade + 2)
+                cv2.polylines(img, [to_px(pg.exterior.coords)], True, (70, 70, 76), 1, cv2.LINE_AA)
+        cv2.imwrite(os.path.join(EXPORT_DIR, prev_name), img)
 
-    # 3D-Bauplatten erzeugen & Manifold prüfen (inkl. 15°-Mitnehmer-Stift & Langloch in der Nabe)
-    plate1, plate2 = [], []
-    total_tris = 0
-    for i, ang, pg in polys:
-        V, T, _ = extrude_blade_with_interlock(i, pg)
-        total_tris += len(T)
-        if i < 5:
-            slot = i
+        # 3D-Bauplatten erzeugen (max 5 Klingen pro 256x256 mm Platte)
+        n_plates = math.ceil(n_blades / 5.0)
+        plates_objs = [[] for _ in range(n_plates)]
+        total_tris = 0
+        total_vol_mm3 = 0.0
+        for i, ang, pg in polys:
+            V, T, pg_slot = extrude_blade_with_interlock(i, pg)
+            total_tris += len(T)
+            total_vol_mm3 += pg_slot.area * b_thick
+            p_idx = i // 5
+            slot = i % 5
             if slot % 2 == 1:
                 V = V.copy()
                 V[:, 0] = -V[:, 0]
@@ -428,58 +452,64 @@ def export_3mf_from_canvas(motiv_gray: np.ndarray, cfg: dict, base_name: str) ->
                 tx, ty = 34.0 + slot * 47.0, 224.0
             else:
                 tx, ty = 34.0 + slot * 47.0, 31.0
-            plate1.append((f"Klinge_{i+1:02d}", V, T, tx, ty, 0.0))
-        else:
-            slot = i - 5
-            if slot % 2 == 1:
-                V = V.copy()
-                V[:, 0] = -V[:, 0]
-                V[:, 1] = -V[:, 1]
-                tx, ty = 36.0 + slot * 48.0, 224.0
-            else:
-                tx, ty = 36.0 + slot * 48.0, 31.0
-            plate2.append((f"Klinge_{i+1:02d}", V, T, tx, ty, 0.0))
+            plates_objs[p_idx].append((f"Klinge_{i+1:02d}", V, T, tx, ty, 0.0))
 
-    smooth_len = max(3.0, P["blade_thickness_mm"] * 9.0 - 2.16)
-    V_screw, T_screw = make_sleeve_screw(smooth_len_mm=smooth_len, thread_len_mm=6.0)
-    assert not check_manifold(V_screw, T_screw, name="Huelsenschraube")[0]
-    V_washer, T_washer = make_serrated_washer()
-    assert not check_manifold(V_washer, T_washer, name="Rastscheibe_DoppelD_24Z")[0]
-    V_nut, T_nut = make_serrated_nut(thread_depth_mm=4.00, clearance_mm=0.18, closed_top=False, top_nub=False)
-    assert not check_manifold(V_nut, T_nut, name="Mutter_Offen_Durchgang")[0]
-    V_cap, T_cap = make_head_cap()
-    assert not check_manifold(V_cap, T_cap, name="Kopf_Abdeckkappe_Linse")[0]
+        # Schraubverschluss auf die letzte Platte legen (Schaftlaenge automatisch passend!)
+        smooth_len = max(3.0, n_blades * b_thick - 2.16)
+        V_screw, T_screw = make_sleeve_screw(smooth_len_mm=smooth_len, thread_len_mm=6.0)
+        err, v_s = check_manifold(V_screw, T_screw, name="Huelsenschraube")
+        assert not err
+        V_washer, T_washer = make_serrated_washer()
+        err, v_w = check_manifold(V_washer, T_washer, name="Rastscheibe_DoppelD_24Z")
+        assert not err
+        V_nut, T_nut = make_serrated_nut(thread_depth_mm=4.00, clearance_mm=0.18, closed_top=False, top_nub=False)
+        err, v_n = check_manifold(V_nut, T_nut, name="Mutter_Offen_Durchgang")
+        assert not err
+        V_cap, T_cap = make_head_cap()
+        err, v_c = check_manifold(V_cap, T_cap, name="Kopf_Abdeckkappe_Linse")
+        assert not err
+        total_vol_mm3 += 1600.0  # ~1.6 cm3 fuer 4-teiligen Schraubverschluss (~2.0 g PLA)
+        est_weight_g = round((total_vol_mm3 / 1000.0) * 1.24)
 
-    plate2.append(("Huelsenschraube_Liegend", V_screw, T_screw, 218.0, 44.0, 0.0))
-    plate2.append(("Rastscheibe_DoppelD_24Z", V_washer, T_washer, 232.0, 74.0, 0.0))
-    plate2.append(("Mutter_Offen_Durchgang", V_nut, T_nut, 232.0, 98.0, 0.0))
-    plate2.append(("Kopf_Abdeckkappe_Linse", V_cap, T_cap, 232.0, 122.0, 0.0))
+        last_plate = plates_objs[-1]
+        last_plate.append(("Huelsenschraube_Liegend", V_screw, T_screw, 218.0, 44.0, 0.0))
+        last_plate.append(("Rastscheibe_DoppelD_24Z", V_washer, T_washer, 232.0, 74.0, 0.0))
+        last_plate.append(("Mutter_Offen_Durchgang", V_nut, T_nut, 232.0, 98.0, 0.0))
+        last_plate.append(("Kopf_Abdeckkappe_Linse", V_cap, T_cap, 232.0, 122.0, 0.0))
 
-    p1_path = os.path.join(EXPORT_DIR, p1_name)
-    p2_path = os.path.join(EXPORT_DIR, p2_name)
-    write_3mf(p1_path, plate1)
-    write_3mf(p2_path, plate2)
+        plates_out = []
+        for idx, objs in enumerate(plates_objs):
+            p_name = f"waben-faecher-{slug}-{stamp}-platte{idx+1}.3mf"
+            p_path = os.path.join(EXPORT_DIR, p_name)
+            write_3mf(p_path, objs)
+            b_start = idx * 5 + 1
+            b_end = min(n_blades, (idx + 1) * 5)
+            suffix = " + Schraubverschluss" if idx == len(plates_objs) - 1 else ""
+            plates_out.append({
+                "name": p_name,
+                "label": f"Platte {idx+1} (Klingen {b_start}–{b_end}{suffix})",
+                "url": f"/api/download/{p_name}",
+                "size_kb": round(os.path.getsize(p_path) / 1024.0, 1),
+            })
 
-    return {
-        "ok": True,
-        "total_holes": total_holes,
-        "total_tris": total_tris,
-        "min_bridge_mm": round(pitch - dmax, 2),
-        "plate1": {
-            "name": p1_name,
-            "url": f"/api/download/{p1_name}",
-            "size_kb": round(os.path.getsize(p1_path) / 1024.0, 1),
-        },
-        "plate2": {
-            "name": p2_name,
-            "url": f"/api/download/{p2_name}",
-            "size_kb": round(os.path.getsize(p2_path) / 1024.0, 1),
-        },
-        "preview": {
-            "name": prev_name,
-            "url": f"/api/download/{prev_name}",
-        },
-    }
+        return {
+            "ok": True,
+            "num_blades": n_blades,
+            "blade_thickness_mm": b_thick,
+            "total_holes": total_holes,
+            "total_tris": total_tris,
+            "estimated_weight_g": est_weight_g,
+            "min_bridge_mm": round(pitch - dmax, 2),
+            "plates": plates_out,
+            "plate1": plates_out[0],
+            "plate2": plates_out[1] if len(plates_out) > 1 else plates_out[0],
+            "preview": {
+                "name": prev_name,
+                "url": f"/api/download/{prev_name}",
+            },
+        }
+    finally:
+        P["num_blades"], P["blade_thickness_mm"], P["interlock_pin_h_mm"] = old_n, old_t, old_h
 
 
 class StudioHandler(SimpleHTTPRequestHandler):
@@ -511,8 +541,21 @@ class StudioHandler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        path = self.path.split("?")[0]
+        from urllib.parse import urlparse, parse_qs
+        parsed = urlparse(self.path)
+        path = parsed.path
         if path == "/api/geometry":
+            qs = parse_qs(parsed.query)
+            if "num_blades" in qs or "blade_thickness_mm" in qs:
+                try:
+                    nb = int(qs.get("num_blades", [9])[0])
+                except (ValueError, TypeError):
+                    nb = 9
+                try:
+                    bt = float(qs.get("blade_thickness_mm", [1.44])[0])
+                except (ValueError, TypeError):
+                    bt = 1.44
+                return self.send_json(get_fan_geometry_payload(nb, bt))
             return self.send_json(FAN_GEOMETRY_CACHE)
 
         if path == "/api/style-info":

@@ -1,5 +1,7 @@
 # lithophane-fan-builder & Waben-Fächer Studio
 
+**Im Browser ausprobieren:** https://lowkii-studio.github.io/waben-faecher-studio/ (gebaut mit `sh web/build.sh`) · [Impressum](IMPRESSUM.md)
+
 Dieses Repository enthält **zwei lokale Werkzeuge** für 3D-gedruckte Faltfächer (optimiert für Bambu Lab A1, 0,4 mm Düse):
 
 1. **Neu: Waben-Fächer Studio (`halftone_studio.py` + `studio/`)** — eigenständige, barrierefreie Web-App (WCAG 2.2 AA/AAA) für **9-Klingen-Waben-Halftone-Fächer** komplett aus eigener Geometrie (**kein externes 3D-Modell nötig!**):
@@ -33,7 +35,7 @@ Gedruckt mit dem Prozessprofil [bambu-a1-stencil-halftone-v2.process.json](docs/
 
 2. **Lithophan-Faltfächer (`tool.py` + `build_fan.py`)** — ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild (für weißes PLA im Gegenlicht).
 
-> **Hinweis zu persönlichen Daten:** Alle hochgeladenen Bilder bleiben zu 100 % lokal auf deinem Rechner (`127.0.0.1`). Es gibt keine externen Google Fonts, keine CDNs und kein Tracking. `bilder/`, `projekte/`, `*.3mf` und lokale Projekt-Skripte sind per `.gitignore` ausgeschlossen.
+> **Hinweis zu persönlichen Daten:** Alle hochgeladenen Bilder bleiben zu 100 % lokal auf deinem Rechner (`127.0.0.1`). Es gibt keine externen Google Fonts, keine CDNs und kein Tracking. (Nur wenn du lokal einen Gemini-API-Schlüssel als `GEMINI_API_KEY` setzt und die KI-Funktion nutzt, geht das Bild an Google.) `bilder/`, `projekte/`, `*.3mf` und lokale Projekt-Skripte sind per `.gitignore` ausgeschlossen.
 
 ## Wichtig vorab: das Fächermodell ist nicht dabei
 

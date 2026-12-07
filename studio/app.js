@@ -53,7 +53,7 @@
     showGuides: true,
     brightness: 0,
     contrast: 100,
-    cfg: { ...PRESETS.portrait, invert: false },
+    cfg: { ...PRESETS.portrait, invert: false, num_blades: 9, blade_thickness_mm: 1.44 },
     lastHoleCount: 0,
     inputMode: "pointer", // "pointer" | "touch" | "keyboard"
   };
@@ -165,16 +165,47 @@
       targetCtx.rotate(rotRad);
     }
 
-    const br = 100 + state.brightness;
-    const ct = state.contrast;
-    if (grayscaleMode) {
-      targetCtx.filter = `grayscale(100%) brightness(${br}%) contrast(${ct}%)`;
-    } else {
-      targetCtx.filter = `brightness(${br}%) contrast(${ct}%)`;
-    }
-
     targetCtx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     targetCtx.restore();
+
+    // Helligkeit, Kontrast & BT.709-Graustufen direkt per Pixel-LUT anwenden
+    // (100 % zuverlässig in allen Browsern inkl. Safari/WebKit Offscreen-Canvas, kein ctx.filter-Bug!)
+    const needTone = grayscaleMode || state.brightness !== 0 || state.contrast !== 100;
+    if (needTone) {
+      const brOff = (state.brightness / 100.0) * 255.0;
+      const ctFac = state.contrast / 100.0;
+      const lut = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) {
+        const v = (i - 127.5) * ctFac + 127.5 + brOff;
+        lut[i] = v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
+      }
+      const imgData = targetCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      if (grayscaleMode) {
+        for (let p = 0; p < d.length; p += 4) {
+          const y = (0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2]) | 0;
+          const out = lut[y];
+          d[p] = out;
+          d[p + 1] = out;
+          d[p + 2] = out;
+        }
+      } else {
+        for (let p = 0; p < d.length; p += 4) {
+          d[p] = lut[d[p]];
+          d[p + 1] = lut[d[p + 1]];
+          d[p + 2] = lut[d[p + 2]];
+        }
+      }
+      targetCtx.putImageData(imgData, 0, 0);
+    }
+  }
+
+  function markExportStale() {
+    const dlList = $("download-list");
+    if (!dlList.hidden) {
+      dlList.hidden = true;
+      $("export-status").textContent = "Einstellungen geändert — klicke neu auf „3MF-Bauplatten erzeugen“ für aktualisierte Dateien.";
+    }
   }
 
   // === ECHTZEIT-WABEN-HALFTONE-RENDERER ===
@@ -432,8 +463,13 @@
   function applyPreset(key) {
     const p = PRESETS[key];
     if (!p) return;
-    state.cfg = { ...p, invert: Boolean(state.cfg.invert) };
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    state.cfg = {
+      ...p,
+      invert: Boolean(state.cfg.invert),
+      num_blades: state.cfg.num_blades || 9,
+      blade_thickness_mm: state.cfg.blade_thickness_mm || 1.44,
+    };
+    document.querySelectorAll(".preset-btn:not(.thickness-btn)").forEach((btn) => {
       const active = btn.dataset.preset === key;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
@@ -794,14 +830,28 @@
         throw new Error(data.error || "Unbekannter Export-Fehler");
       }
 
-      $("dl-plate1").href = data.plate1.url;
-      $("dl-plate1-size").textContent = `${data.plate1.size_kb} KB`;
-      $("dl-plate2").href = data.plate2.url;
-      $("dl-plate2-size").textContent = `${data.plate2.size_kb} KB`;
+      const dlPlates = $("dl-plates");
+      dlPlates.innerHTML = "";
+      const plates = data.plates || [data.plate1, data.plate2];
+      plates.forEach((pl, idx) => {
+        const a = document.createElement("a");
+        a.className = "dl-btn";
+        a.href = pl.url;
+        a.setAttribute("download", "");
+        a.innerHTML = `
+          <svg width="18" height="18" aria-hidden="true"><use href="#ph-download"/></svg>
+          <span>${pl.label || `Platte ${idx + 1}`}</span>
+          <small class="mono-readout">${pl.size_kb} KB</small>
+        `;
+        dlPlates.appendChild(a);
+      });
       $("dl-preview").href = data.preview.url;
       dlList.hidden = false;
 
-      status.textContent = `Fertig! ${data.total_holes.toLocaleString("de-DE")} Waben, ${data.total_tris.toLocaleString("de-DE")} Dreiecke (wasserdicht geprüft).`;
+      status.textContent = `Fertig! ${data.total_holes.toLocaleString("de-DE")} Waben, ${data.estimated_weight_g || "~"} g PLA, ${data.total_tris.toLocaleString("de-DE")} Dreiecke (wasserdicht).`;
+      if (data.estimated_weight_g) {
+        $("metric-weight").textContent = `${data.estimated_weight_g} g`;
+      }
     } catch (err) {
       status.textContent = `Export fehlgeschlagen: ${err.message}`;
     } finally {
@@ -949,12 +999,79 @@
       scheduleStyleRefresh();
     });
 
+    function updateWeightReadout() {
+      const nb = state.cfg.num_blades || 9;
+      const th = state.cfg.blade_thickness_mm || 1.44;
+      const est = (n, t) => Math.round(n * (7.4 * (t / 1.44)) + 2.0);
+      $("meta-thick-128").textContent = `8 Schichten · ~${est(nb, 1.28)} g PLA · verstärkte Nut`;
+      $("meta-thick-144").textContent = `9 Schichten · ~${est(nb, 1.44)} g PLA · hohe Biegefestigkeit`;
+      $("meta-thick-160").textContent = `10 Schichten · ~${est(nb, 1.60)} g PLA · maximale Steifigkeit`;
+      $("metric-weight").textContent = `~${est(nb, th)} g`;
+    }
+
+    // Klingenanzahl (9 vs 12 Halbkreis)
+    document.querySelectorAll(".blade-count-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const nb = Number(btn.dataset.blades);
+        state.cfg.num_blades = nb;
+        document.querySelectorAll(".blade-count-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        updateWeightReadout();
+        const resp = await fetch(`/api/geometry?num_blades=${nb}&blade_thickness_mm=${state.cfg.blade_thickness_mm}`);
+        state.geom = await resp.json();
+        buildStagePaths();
+        markExportStale();
+        render();
+      });
+    });
+
+    // Klingenstaerke (1.28 / 1.44 / 1.60 mm)
+    document.querySelectorAll(".thickness-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cfg.blade_thickness_mm = Number(btn.dataset.thickness);
+        document.querySelectorAll(".thickness-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        updateWeightReadout();
+        markExportStale();
+      });
+    });
+    function syncAllOptionSelections() {
+      document.querySelectorAll(".blade-count-btn").forEach((b) => {
+        const active = Number(b.dataset.blades) === state.cfg.num_blades;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document.querySelectorAll(".thickness-btn").forEach((b) => {
+        const active = Number(b.dataset.thickness) === state.cfg.blade_thickness_mm;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document.querySelectorAll(".filament-btn:not(.blade-count-btn)").forEach((b) => {
+        const active = (b.dataset.filament === "light") === Boolean(state.cfg.invert);
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document.querySelectorAll(".style-btn").forEach((b) => {
+        const active = b.dataset.style === state.styleMode;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    }
+    syncAllOptionSelections();
+    updateWeightReadout();
+
     // Filament-Farbe (Dunkles vs. Helles Filament)
-    document.querySelectorAll(".filament-btn").forEach((btn) => {
+    document.querySelectorAll(".filament-btn:not(.blade-count-btn)").forEach((btn) => {
       btn.addEventListener("click", () => {
         const isLight = btn.dataset.filament === "light";
         state.cfg.invert = isLight;
-        document.querySelectorAll(".filament-btn").forEach((b) => {
+        document.querySelectorAll(".filament-btn:not(.blade-count-btn)").forEach((b) => {
           const active = b === btn;
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", String(active));
@@ -963,8 +1080,8 @@
       });
     });
 
-    // Presets
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    // Presets (nur Qualitaets-Presets, nicht Klingenstaerke)
+    document.querySelectorAll(".preset-btn:not(.thickness-btn)").forEach((btn) => {
       btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
     });
 
@@ -972,11 +1089,13 @@
     $("ctrl-brightness").addEventListener("input", (e) => {
       state.brightness = Number(e.target.value);
       $("val-brightness").textContent = `${state.brightness > 0 ? "+" : ""}${state.brightness} %`;
+      markExportStale();
       render();
     });
     $("ctrl-contrast").addEventListener("input", (e) => {
       state.contrast = Number(e.target.value);
       $("val-contrast").textContent = `${state.contrast} %`;
+      markExportStale();
       render();
     });
 
