@@ -4,7 +4,7 @@
 
 Dieses Repository enthält **zwei lokale Werkzeuge** für 3D-gedruckte Faltfächer (optimiert für Bambu Lab A1, 0,4 mm Düse):
 
-1. **Neu: Waben-Fächer Studio (`halftone_studio.py` + `studio/`)** — eigenständige, barrierefreie Web-App (WCAG 2.2 AA/AAA) für **9-Klingen-Waben-Halftone-Fächer** komplett aus eigener Geometrie (**kein externes 3D-Modell nötig!**):
+1. **Neu: Waben-Fächer Studio (`halftone_studio.py` + `studio/`)** — eigenständige Web-App mit Ziel WCAG 2.2 AA (automatische Prüfungen in `a11y/`, Handprüfungen in [docs/a11y-check.md](docs/a11y-check.md)) für **9-Klingen-Waben-Halftone-Fächer** komplett aus eigener Geometrie (**kein externes 3D-Modell nötig!**):
    - Beliebige Fotos direkt im exakten 9-Klingen-Fächer-Ausschnitt ziehen, zoomen und drehen (Maus, Touch-Pinch & volle Tastatursteuerung).
    - **Flächentreue Waben-Graustufen** (`sqrt`-Skalierung) für **Dunkles Filament** (z. B. schwarzes PLA) und **Helles Filament** (z. B. Beige/Weiß, invertiert).
    - **Lokaler 3D-Druck-Optimierer** (BT.709-Graustufen, kanten-erhaltende Glättung, S-Kurve, Kanten-Klarheit – 100 % lokal, 0 €) + optionaler **Cover-Art-Prompt**.

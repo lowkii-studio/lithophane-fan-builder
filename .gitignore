@@ -26,3 +26,7 @@ projekte/
 
 _site/
 web/vendor/
+
+a11y/node_modules/
+a11y/test-results/
+a11y/playwright-report/

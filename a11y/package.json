@@ -1,0 +1,10 @@
+{
+  "name": "faecher-a11y",
+  "private": true,
+  "description": "Barrierefreiheits-Tests für die veröffentlichte Seite (_site). Start: npm test",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.65.2"
+  }
+}

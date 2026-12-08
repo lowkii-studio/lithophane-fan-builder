@@ -13,7 +13,7 @@ grep -q pyodide-shim.js _site/index.html
 cp web/impressum.html web/datenschutz.html _site/
 cp -R web/vendor _site/pyodide
 cp -R web/licenses _site/licenses
-sed 's|</body>|<footer style="padding:12px 16px;text-align:center;font:13px/1.5 system-ui"><a style="color:inherit" href="impressum.html">Impressum</a> · <a style="color:inherit" href="datenschutz.html">Datenschutz</a> · <a style="color:inherit" href="https://github.com/lowkii-studio/lithophane-fan-builder">Quellcode (GPL-3.0)</a> · Deine Bilder bleiben im Browser.</footer>\
+sed 's|</body>|<footer style="padding:12px 16px;text-align:center;font:13px/1.5 system-ui"><a style="color:inherit;display:inline-block;padding:5px 2px" href="impressum.html">Impressum</a> · <a style="color:inherit;display:inline-block;padding:5px 2px" href="datenschutz.html">Datenschutz</a> · <a style="color:inherit;display:inline-block;padding:5px 2px" href="https://github.com/lowkii-studio/lithophane-fan-builder">Quellcode (GPL-3.0)</a> · Deine Bilder bleiben im Browser.</footer>\
 </body>|' _site/index.html > _site/index.tmp && mv _site/index.tmp _site/index.html
 # Versionsanhang, damit Browser nach einem Update keine alten Skripte mit neuer Seite mischen
 V=$(cat _site/app.js _site/styles.css _site/pyodide-shim.js | shasum | cut -c1-8)
