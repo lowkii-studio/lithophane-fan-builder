@@ -3,6 +3,17 @@
 blades.json
 faecher-maske.png
 
+# Secrets & Credentials (security-checklist.md §1)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+secrets/
+private/
+out/
+
 # Eigene Bilder und lokale Ergebnisse (persoenliche Fotos)
 bilder/
 cache/
@@ -16,8 +27,10 @@ compose_rakete.py
 settings-rakete.json
 v2_halftone_fan.py
 v2_paar_gta_halftone.py
+v5_leichtbau_coupon.py
 HANDOFF.md
 docs/handoff-*.md
+docs/REVIEW-HANDOFF.md
 
 __pycache__/
 .DS_Store
