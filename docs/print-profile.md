@@ -1,6 +1,6 @@
 # Druckprofil V2: Kompakter Festival-Stencil-Fächer (Anycubic PLA Schwarz)
 
-Nach [playbook/print-profile-guide.md](../../../playbook/print-profile-guide.md).
+Getestetes Druckprofil für das Waben-Fächer Studio.
 
 - **Zweck / Stufe:** Kompakter Festival-/Party-Fächer mit Stencil-Durchbrüchen, Funktions-Prototyp (zuerst Passungs-Coupon `coupon-v2-raststift.3mf`, danach `fan-rakete-v2.3mf`)
 - **Last / Umgebung:** Wedeln (Biegung), Transport in Bauchtasche, Festival/Club/Innenraum (Hinweis: PLA formstabil bis ~55 °C – nicht in praller Sonne im Auto/Zelt lagern)
