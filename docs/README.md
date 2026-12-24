@@ -1,5 +1,6 @@
-# docs
+# Dokumentation – Waben-Fächer Studio
 
-- `research.md`, `plan.md`, `REVIEW-HANDOFF.md`: früher Entwurf für einen **komplett parametrischen** Fächer (eigene Geometrie statt Umbau des Originals). Wurde **nicht umgesetzt**; der Ansatz in `build_fan.py` (Original-Klingen übernehmen, nur das Relief ersetzen) ist schneller und passt zum vorhandenen Modell. Als Ideensammlung stehen gelassen (u. a. Kalibrier-Coupon, Überlappung der Klingen).
-- `handoff-gemini-review.md`: Auftrag für das unabhängige Code-Review (Antigravity, Gemini 4 Neon). Ergebnisse sind in `../HANDOFF.md` eingearbeitet.
-- `beispiele/`: Vorschaubilder der Beispielmotive (Durchlicht und Relief).
+- [`print-profile.md`](print-profile.md) & [`bambu-a1-stencil-halftone-v2.process.json`](bambu-a1-stencil-halftone-v2.process.json): Getestetes Druckprofil für den Bambu Lab A1 (0,4 mm Düse, PLA, ohne Stützen).
+- [`test-log.md`](test-log.md): Physische Probedruck-Protokolle (9 Klingen Standard, 12 Klingen Schlank & leicht).
+- [`a11y-check.md`](a11y-check.md): Barrierefreiheits-Prüfung (WCAG 2.2 AA).
+- `ergebnisse/`: Fotos der gedruckten Fächer und Druckplatten.

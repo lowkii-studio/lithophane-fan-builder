@@ -1,106 +1,78 @@
-# lithophane-fan-builder & Waben-Fächer Studio
+# Waben-Fächer Studio
 
-**Im Browser ausprobieren:** https://lowkii-studio.github.io/waben-faecher-studio/ (gebaut mit `sh web/build.sh`) · [Impressum](IMPRESSUM.md)
+**Dein Foto als 3D-gedruckter Fächer.** Du ziehst ein Foto in den Fächer-Ausschnitt, exportierst die Dateien und druckst sie auf dem Bambu Lab A1, ohne Stützen. Das Bild entsteht aus einem Muster von Wabenlöchern.
 
-Dieses Repository enthält **zwei lokale Werkzeuge** für 3D-gedruckte Faltfächer (optimiert für Bambu Lab A1, 0,4 mm Düse):
+**[Im Browser ausprobieren](https://lowkii-studio.github.io/waben-faecher-studio/)** · [Impressum](IMPRESSUM.md)
 
-1. **Neu: Waben-Fächer Studio (`halftone_studio.py` + `studio/`)** — eigenständige Web-App mit Ziel WCAG 2.2 AA (automatische Prüfungen in `a11y/`, Handprüfungen in [docs/a11y-check.md](docs/a11y-check.md)) für **9-Klingen-Waben-Halftone-Fächer** komplett aus eigener Geometrie (**kein externes 3D-Modell nötig!**):
-   - Beliebige Fotos direkt im exakten 9-Klingen-Fächer-Ausschnitt ziehen, zoomen und drehen (Maus, Touch-Pinch & volle Tastatursteuerung).
-   - **Flächentreue Waben-Graustufen** (`sqrt`-Skalierung) für **Dunkles Filament** (z. B. schwarzes PLA) und **Helles Filament** (z. B. Beige/Weiß, invertiert).
-   - **Lokaler 3D-Druck-Optimierer** (BT.709-Graustufen, kanten-erhaltende Glättung, S-Kurve, Kanten-Klarheit – 100 % lokal, 0 €) + optionaler **Cover-Art-Prompt**.
-   - **Integrierte 15°-Mitnehmer-Führung mit XY-Wellen-Rastung** (Ø 18 mm Nabe, `1,44 mm` Klingen, `Ø 2,0 mm` Mitnehmerstift): verhindert Vertauschen/Überdrehen der Klingen und rastet beim Auffächern spürbar ein – flach und ohne Stützen druckbar.
-   - **4-teiliger Schraubverschluss (ohne Metallteile, ohne Brim, ohne Stützen):** liegend gedruckte Hülsenschraube (`M5,9 × 1,60`, Ø `5,90 mm` Lagerschaft in `6,2 mm` Bohrung) + verdrehsichere `24Z`-Rastscheibe (Stirnverzahnung gegen selbsttätiges Aufdrehen) + offene Durchgangsmutter + glatte Linsen-Kopfkappe.
-   - **1-Klick-Export** als 2 wasserdichte `.3mf`-Bauplatten für Bambu Studio (`0,4 mm` Düse, `0,16 mm` Schichthöhe, **Arachne**, `3` Wandlinien, `100 %` Geradlinig/`Rectilinear`, `0,15 mm` Elefantenfuß-Kompensation, kein Brim, keine Stützen).
-   - Start:
-     ```bash
-     python3 halftone_studio.py
-     # Browser öffnen: http://127.0.0.1:8766/
-     ```
-
-## Echte Druckergebnisse (Bambu Lab A1 · 0,4 mm Düse · Anycubic PLA Schwarz)
-
-Gedruckt mit dem Prozessprofil [bambu-a1-stencil-halftone-v2.process.json](docs/bambu-a1-stencil-halftone-v2.process.json) (`0,16 mm` Schichthöhe, ohne Stützen, ohne Brim):
-
-| Gegenlicht-Wirkung (Waben-Halftone) | Draufsicht (9 Klingen & Linsen-Schraubverschluss) |
+| Gegenlicht-Wirkung | Draufsicht mit Schraubverschluss (9 Klingen) |
 | :---: | :---: |
-| ![Gegenlicht-Ergebnis](docs/ergebnisse/faecher-v6-gegenlicht-ergebnis.jpg) | ![Draufsicht mit Schraubverschluss](docs/ergebnisse/faecher-v6-flach-schraubverschluss.jpg) |
+| ![Fächer im Gegenlicht](docs/ergebnisse/faecher-v6-gegenlicht-ergebnis.jpg) | ![Draufsicht mit Schraubverschluss](docs/ergebnisse/faecher-v6-flach-schraubverschluss.jpg) |
 
-### 3D-Bauplatten & Software-Interface
+## Auf einen Blick
 
-| Waben-Vorschau aus dem Studio | Platte 1 (Klingen 1–5) | Platte 2 (Klingen 6–9 & Schraubverschluss) |
-| :---: | :---: | :---: |
-| ![Waben-Vorschau aus dem Studio](docs/ergebnisse/studio-waben-vorschau.png) | ![SolidCraft Platte 1](docs/ergebnisse/solidcraft-platte1-klingen.png) | ![SolidCraft Platte 2](docs/ergebnisse/solidcraft-platte2-schraubverschluss.png) |
+- **Material:** Es muss nicht durchscheinen, die Farbe spielt keine Rolle (die App zeigt helles und dunkles Filament als Beispiele). **Getestet mit schwarzem Anycubic PLA, 1,75 mm.** Andere starre Filamente funktionieren vermutlich ebenfalls, weiches TPU vermutlich nicht. Das ist nicht getestet.
+- **Drucker:** optimiert für Bambu Lab A1, 0,4 mm Düse. Kein Brim, keine Stützen.
+- **Dateien:** `.3mf`, eine Datei pro Druckplatte. 9 Klingen sind 2 Dateien, 12 Klingen 3 Dateien. Die letzte Platte enthält den Schraubverschluss.
+- **Größe:** 9 Klingen (kompakter Fächer, 135°) oder 12 Klingen (voller Halbkreis, 180°). Die Klingen sind 205 mm lang.
+- **Dicke:** Du wählst in der App die Dicke pro Klinge: 1,28 mm (Schlank & leicht), 1,44 mm (Standard) oder 1,60 mm (Extra steif). Die Länge der Schraube passt sich automatisch an.
+- **Getestet** sind Standard mit 9 Klingen und Schlank & leicht mit 12 Klingen. Die Stufe „Extra steif“ (1,60 mm) ist noch nicht gedruckt.
 
-*(Weitere Details zu den physischen Tests: [Testprotokoll](docs/test-log.md) & [Druckprofil](docs/print-profile.md).)*
+### Druckzeit, Platten, Filament
 
-2. **Lithophan-Faltfächer (`tool.py` + `build_fan.py`)** — ersetzt das Relief der 11 Klingen des MakerWorld-Modells „Anaxa Folding Fan" durch ein Relief aus deinem Bild (für weißes PLA im Gegenlicht).
+Geschätzt mit Bambu Studio für den A1 (0,4 mm Düse, Anycubic PLA, Profil siehe unten). Die echte Zeit weicht ab. Das Gewicht hängt auch vom Motiv ab.
 
-> **Hinweis zu persönlichen Daten:** Alle hochgeladenen Bilder bleiben zu 100 % lokal auf deinem Rechner (`127.0.0.1`). Es gibt keine externen Google Fonts, keine CDNs und kein Tracking. (Nur wenn du lokal einen Gemini-API-Schlüssel als `GEMINI_API_KEY` setzt und die KI-Funktion nutzt, geht das Bild an Google.) `bilder/`, `projekte/`, `*.3mf` und lokale Projekt-Skripte sind per `.gitignore` ausgeschlossen.
+| Fächer | Druckzeit (ca.) | Druckplatten A1 | Filament (ca.) |
+| :-- | :-- | --: | --: |
+| 9 Klingen, Standard (1,44 mm) | ca. 13 h 15 min | 2 | ca. 70 g |
+| 12 Klingen, Schlank & leicht (1,28 mm) | ca. 13 h 40 min | 3 | ca. 70 g |
 
-## Wichtig vorab: das Fächermodell ist nicht dabei
+## So geht's
 
-Das Repo enthält **kein** 3D-Modell des Fächers. `fan01.3mf` stammt vom Designer *ansel_nightshade* auf MakerWorld und steht unter der „Standard Digital File License". Lade es dort selbst herunter und lege es in diesen Ordner:
-https://makerworld.com/de/models/2527401-anaxa-folding-fan
+1. **Foto wählen und platzieren.** Ziehen, zoomen und drehen (Maus, Touch-Pinch und volle Tastatursteuerung). Der Ausschnitt entspricht genau dem Fächer.
+2. **Größe und Dicke wählen:** 9 oder 12 Klingen, Schlank & leicht, Standard oder Extra steif.
+3. **Optional das Bild optimieren.** Der lokale Optimierer (BT.709-Graustufen, kantenerhaltende Glättung, S-Kurve, Kantenklarheit) arbeitet zu 100 % auf deinem Rechner.
+4. **Exportieren** (1 Klick): eine `.3mf` pro Druckplatte, direkt als Download im Browser.
+5. **In Bambu Studio öffnen und drucken.** Das Prozessprofil liegt im Repo: [`docs/bambu-a1-stencil-halftone-v2.process.json`](docs/bambu-a1-stencil-halftone-v2.process.json).
 
-Aus der Datei abgeleitete Dinge (Klingenmaße, Fächermaske, Ergebnis-3MF) werden lokal erzeugt und sind per `.gitignore` vom Repo ausgeschlossen. Gib sie nicht weiter.
-
-## Beispiele
-
-Zwei gemeinfreie Motive liegen in `beispiele/` (Quellen: `beispiele/ATTRIBUTION.md`). Links das Original, rechts nach der Bildbearbeitung (Schwarzweiß, Tonwerte für Durchlicht):
-
-![Die große Welle](docs/beispiele/grosse-welle-vorher-nachher.jpg)
-![Van Gogh, Selbstbildnis mit Strohhut](docs/beispiele/van-gogh-1887-vorher-nachher.jpg)
-
-## Voraussetzungen
-
-- Python 3.10 oder neuer
-- `pip install -r requirements.txt`
-- die Original-3MF als `fan01.3mf` (siehe oben)
-- zum Drucken: Bambu Studio
-
-## Ablauf
+Die Online-Version exportiert selbst. Der lokale Start ist optional:
 
 ```bash
-python3 prepare.py        # einmalig: Klingenmaße und Fächermaske aus fan01.3mf ableiten
-python3 tool.py           # Oberfläche starten, dann http://127.0.0.1:8765/auswahl.html öffnen
+python3 halftone_studio.py
+# Browser öffnen: http://127.0.0.1:8766/
 ```
 
-In der Oberfläche:
+Voraussetzungen lokal: Python 3.10 oder neuer, `pip install -r requirements.txt`, zum Drucken Bambu Studio.
 
-1. **Bild wählen.** Eigene Bilder legst du in `bilder/` (PNG mit Transparenz = Freisteller, sonst JPEG/PNG). Die Beispiele aus `beispiele/` sind sofort da.
-2. **Ausschnitt.** Fächer mit der Maus verschieben, Mausrad = Größe, Regler = Drehung. Der rote Umriss zeigt, was auf den Fächer kommt. Der dunkle Kreis am Drehpunkt ist Nabe und Griff und bleibt im Druck undurchsichtig.
-3. **Bild optimieren.** „Auto-Optimieren" sucht Hauttöne und stellt Helligkeit, Kontrast und Schatten ein. Dazu Stile (Natürlich, Kontrastreich, Weich, Grafisch) und Regler. Die Ansichten **Durchlicht** und **Relief** zeigen das Ergebnis, bevor etwas gebaut wird.
-4. **Druckqualität.** Relief-Raster 0,5 / 0,3 / 0,25 mm, dünnste und dickste Stelle.
-5. **Als Motiv speichern** schreibt `settings.json`, **Speichern + 3MF bauen** erzeugt `fan-eigen.3mf` (etwa eine Minute).
+## Druckprofil
 
-Ohne Oberfläche: `python3 build_fan.py 3mf` baut mit der vorhandenen `settings.json`, `python3 build_fan.py vorschau` schreibt die Vorschaubilder. Als Startpunkt dient `settings.example.json`.
+Aus der Profil-Datei im Repo: Düse 0,4 mm, Schichthöhe 0,16 mm, Wandgenerator Arachne, 3 Wandlinien, 100 % Füllung (Geradlinig/Rectilinear), Elefantenfuß-Kompensation 0,15 mm, kein Brim, keine Stützen. Der Fächer ist physisch auf dem A1 gedruckt und getestet: [Testprotokoll](docs/test-log.md) und [Druckprofil](docs/print-profile.md).
 
-Im Bambu Studio dann Drucker **A1**, 0,4-mm-Düse, Schichthöhe **0,08 bis 0,12 mm**, 100 % Infill. Die 3MF trägt noch das Profil des Originals (P1S, 0,2 mm).
+Hinweis zu PLA: formstabil bis ca. 55 °C. Nicht in praller Sonne oder im heißen Auto lagern.
 
-## Wie es funktioniert
+## Was die Klingen können
 
-- Die Klingen des Originals liegen schon im aufgeklappten Fächer (11 Klingen, 14° Abstand, 205,7 mm lang). Das Foto wird mit Drehpunkt, Größe (px/mm) und Drehung darübergelegt.
-- Jede Klinge wird neu als geschlossene Platte gebaut. Nabe, Griff, Ziernuten und Loch (innerhalb 60 mm um den Drehpunkt) übernimmt das Programm vom Original, außerhalb entsteht das Relief aus dem Bild.
-- Dicke 0,8 bis 2,8 mm. Die Kennlinie folgt dem Durchlicht (`Helligkeit = exp(−k · Dicke)`), damit Schatten und Mitten wie im Bild wirken.
-- Bildbearbeitung: kantenerhaltendes Entrauschen, weicher lokaler Kontrast, Schärfe, Schatten aufhellen, Kontrast, Gamma.
-- **Auto-Optimieren** ist klassische Bildanalyse (Hautton-Erkennung), kein neuronales Netz.
-- **Mesh-Check bei jedem Bau:** jede Kante genau zweimal gegenläufig (wasserdicht), keine Nullflächen, keine invertierten Oberseiten im Relief, Volumen größer null. Bei einem Fehler wird keine Datei geschrieben.
+- **15°-Mitnehmer-Führung mit XY-Wellen-Rastung** (Ø 18 mm Nabe, Mitnehmerstift Ø 2,0 mm): verhindert das Vertauschen und Überdrehen der Klingen und rastet beim Auffächern spürbar ein. Die Klingen sind flach und ohne Stützen druckbar.
+- **Schraubverschluss aus 5 gedruckten Teilen**, ohne Metall, ohne Brim, ohne Stützen: liegend gedruckte Hülsenschraube (`M5,9 × 1,60`), verdrehsichere 24-Zahn-Rastscheibe, offene Durchgangsmutter, glatte Linsen-Kopfkappe und Wellenring.
+- **Waben-Graustufen:** Die Fläche der Wabenlöcher folgt der Helligkeit des Bildes (`sqrt`-Skalierung).
+- **Barrierefreie Oberfläche:** Ziel ist WCAG 2.2 AA. Automatische Prüfungen liegen in `a11y/`, Handprüfungen in [docs/a11y-check.md](docs/a11y-check.md).
+- Der Fächer entsteht komplett aus eigener Geometrie. Ein externes 3D-Modell wird nicht verwendet.
+
+## Beispielbilder
+
+Zwei gemeinfreie Motive („Die große Welle“ und Van Goghs Selbstbildnis) liegen in `beispiele/` und sind in der App sofort wählbar. Quellen: [`beispiele/ATTRIBUTION.md`](beispiele/ATTRIBUTION.md).
 
 ## Grenzen
 
-- **Waben-Fächer Studio (`halftone_studio.py`):** Physisch auf dem Bambu Lab A1 (`0,4 mm` Düse, Anycubic PLA Schwarz) gedruckt und getestet (siehe [Testprotokoll](docs/test-log.md)). Hinweis zu PLA: formstabil bis ca. `55 °C` – nicht in praller Sonne oder im heißen Auto lagern.
-- **Lithophan-Faltfächer (`tool.py` / `build_fan.py`):** Nicht gedruckt und nicht im Slicer geprüft.
-- Nabe und Griff sind undurchsichtig. Das Motiv sollte dort nichts Wichtiges zeigen.
-- Das Relief hat die Auflösung des Rasters (Standard 0,3 mm). Feiner ist größer: bei 0,3 mm etwa 1,9 Mio. Dreiecke und 24 MB.
-- Freisteller müssen selbst erstellt werden. Ein getesteter KI-Freisteller (rembg/u2net) war bei lockigem, dunklem Haar schlechter als ein manueller.
+- Der Waben-Fächer ist auf dem Bambu Lab A1 (0,4 mm Düse, Anycubic PLA schwarz) gedruckt und getestet. Gedruckt sind: 9 Klingen in 1,44 mm und 12 Klingen in 1,28 mm. Andere Drucker, Düsen und Materialien sind nicht getestet.
+- Nabe und Griff sind massiv. Das Motiv sollte dort nichts Wichtiges zeigen.
 
 ## Datenschutz
 
-Bilder bleiben auf deinem Rechner. Der Server lauscht nur auf `127.0.0.1`, es gibt keine Netzwerkzugriffe und kein Tracking. `bilder/`, `settings.json` und Vorschauen sind von Git ausgeschlossen, damit keine persönlichen Fotos im Repo landen.
+Bilder bleiben zu 100 % auf deinem Rechner (`127.0.0.1`) bzw. in deinem Browser. Es gibt keine externen Schriften, keine CDNs und kein Tracking. Nur wenn du lokal einen Gemini-API-Schlüssel als `GEMINI_API_KEY` setzt und die KI-Funktion nutzt, geht das Bild an Google.
 
 ## Lizenz
 
-Quellcode: **GPL-3.0-or-later** (`LICENSE`). Dokumentation & Texte (`docs/`, `README.md`): **CC BY 4.0**. Beispielbilder: gemeinfrei, Quellen in `beispiele/ATTRIBUTION.md`. Verwendete Bibliotheken & Icons: `THIRD_PARTY_LICENSES.md`. Das externe Lithophan-Fächermodell (`fan01.3mf`) ist nicht Teil des Repos und hat eine eigene Lizenz (siehe oben); das **Waben-Fächer Studio** benötigt es nicht.
+Quellcode: **GPL-3.0-or-later** (`LICENSE`). Dokumentation und Texte (`docs/`, `README.md`): **CC BY 4.0**. Beispielbilder: gemeinfrei, Quellen in `beispiele/ATTRIBUTION.md`. Verwendete Bibliotheken und Icons: `THIRD_PARTY_LICENSES.md`.
 
 ## Hinweis zur Entstehung
 

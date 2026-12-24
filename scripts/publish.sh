@@ -78,3 +78,13 @@ parent=$(git ls-remote "$REMOTE" refs/heads/main | cut -f1)
 [ -z "$parent" ] || git fetch -q "$REMOTE" main
 commit=$(git commit-tree "$(git write-tree)" ${parent:+-p "$parent"} -m "$MSG")
 git push "$REMOTE" "$commit:refs/heads/main"
+
+# Statische Seite (_site) auf waben-faecher-studio (Remote "pages") veröffentlichen, falls gebaut
+if [ -d _site ] && git remote get-url pages >/dev/null 2>&1; then
+  rm -f "$GIT_INDEX_FILE"
+  git --work-tree=_site add -Af .
+  pages_parent=$(git ls-remote pages refs/heads/main | cut -f1)
+  [ -z "$pages_parent" ] || git fetch -q pages main
+  site=$(git commit-tree "$(git write-tree)" ${pages_parent:+-p "$pages_parent"} -m "$MSG")
+  git push pages "$site:refs/heads/main"
+fi
